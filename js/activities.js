@@ -147,16 +147,15 @@ var Cach = (function () {
     var b = bang(troi), g = b.g, rung = new Image(); rung.src = 'assets/rung.webp';
     var sd = 7; function r() { sd = (sd * 16807) % 2147483647; return sd / 2147483647; }
     function lerp(a, c, t) { return a + (c - a) * t; }
-    function cao() { return b.h * .34; }
+    function cao() { return b.h * .43; }
     function Y(z) { return cao() + (b.h * 1.06 - cao()) * Math.pow(1 - z, 1.7); }
     // suối chảy chéo: gần và rộng ở góc trái dưới, xa dần về góc phải trên
     function giua(z) { return b.w * (.08 + .82 * (1 - Math.pow(1 - z, 1.7)) + Math.sin(z * 6.28) * .07 * (1 - z)); }
     function nua(z) { return lerp(b.w * .6, b.w * .035, Math.pow(z, .6)); }
-    var gon = [], da = [], co = [], lap = [], vong = [], dom = [], i;
-    for (i = 0; i < 520; i++) dom.push({ x: r(), y: Math.pow(r(), 1.3), m: r() < .55, r: .5 + r() });
+    var gon = [], da = [], co = [], lap = [], vong = [], i;
     for (i = 0; i < 230; i++) gon.push({ z: r(), x: r() * 2 - 1, d: .05 + r() * .13, p: r() * 6.28, s: r() < .7 });
     for (i = 0; i < 46; i++) da.push({ z: Math.pow(r(), 1.2) * .93, b: i % 2 ? 1 : -1, lech: r() * .16 - .02, to: .5 + r(), mau: (r() * 3) | 0 });
-    for (i = 0; i < 260; i++) co.push({ z: r() * .95, b: i % 2 ? 1 : -1, lech: .04 + r() * .55, h: .5 + r(), p: r() * 6, hoa: r() < .08 });
+    for (i = 0; i < 260; i++) co.push({ z: r() * .95, b: i % 2 ? 1 : -1, lech: -.05 + r() * .4, h: .5 + r(), p: r() * 6, hoa: r() < .08 });
     for (i = 0; i < 40; i++) lap.push({ z: .12 + r() * .8, x: r() * 1.6 - .8, p: r() * 6.28, v: 1.5 + r() * 2.5 });
     da.sort(function (a, c) { return c.z - a.z; }); co.sort(function (a, c) { return c.z - a.z; });
     function bo(k) {                        // đường viền lòng suối, k > 1 là mép rộng hơn
@@ -183,13 +182,13 @@ var Cach = (function () {
     if (dong.length > 4) { dong.length = 4; dong[3] += '…'; }
 
     function nen(t) {
-      var H = cao(), w = b.w, h = b.h, q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#bfe0ec'); q.addColorStop(H / h, '#d9ead0'); q.addColorStop(H / h + .02, '#6f9a48'); q.addColorStop(1, '#2f4f27'); g.fillStyle = q; g.fillRect(0, 0, w, h);
-      if (rung.complete && rung.width) { var k = Math.max(w / rung.width, H * 1.04 / (rung.height * .5)); g.drawImage(rung, 0, rung.height * .17, rung.width, rung.height * .5, (w - rung.width * k) / 2, H * 1.04 - rung.height * .5 * k, rung.width * k, rung.height * .5 * k); }
-      dom.forEach(function (o) { var Yo = H + o.y * (h - H), R = (3 + 26 * o.y) * o.r; g.fillStyle = o.m ? 'rgba(30,60,22,.2)' : 'rgba(190,214,110,.17)'; g.beginPath(); g.ellipse(o.x * w, Yo, R, R * .34, 0, 0, 7); g.fill(); });
-      var mo = g.createLinearGradient(0, H, 0, H + (h - H) * .2); mo.addColorStop(0, 'rgba(205,228,190,.85)'); mo.addColorStop(1, 'rgba(205,228,190,0)'); g.fillStyle = mo; g.fillRect(0, H, w, (h - H) * .2);   // sương mỏng ở chân rừng
+      var H = cao(), w = b.w, h = b.h; g.fillStyle = '#8fb56a'; g.fillRect(0, 0, w, h);
+      // cả ảnh rừng vẽ một lần cùng một tỉ lệ, bãi cỏ (từ 67% ảnh trở xuống) bắt đầu đúng chỗ cuối suối nên không có vệt cắt
+      if (rung.complete && rung.width) { var k = Math.max((h - H) / (rung.height * .33), H / (rung.height * .67), w / rung.width); g.drawImage(rung, (w - rung.width * k) / 2, H - rung.height * .67 * k, rung.width * k, rung.height * k); }
+      function mau(a, c, d) { var q = g.createLinearGradient(0, H, 0, H + (h - H) * .22); q.addColorStop(0, 'rgba(' + a + ',0)'); q.addColorStop(1, 'rgba(' + a + ',' + c + ')'); return q; }   // xa thì mờ dần vào rừng
       // bờ đất ẩm rồi tới mặt nước
-      bo(1.14); g.fillStyle = 'rgba(92,78,48,.85)'; g.fill(); bo(1.05); g.fillStyle = 'rgba(52,56,34,.9)'; g.fill();
-      var n = g.createLinearGradient(0, H, 0, h); n.addColorStop(0, '#cfe8df'); n.addColorStop(.12, '#8fc4bb'); n.addColorStop(.45, '#46858a'); n.addColorStop(1, '#1d4a52'); bo(1); g.fillStyle = n; g.fill();
+      bo(1.2); g.fillStyle = mau('70,92,36', .28); g.fill(); bo(1.11); g.fillStyle = mau('98,86,48', .5); g.fill(); bo(1.04); g.fillStyle = mau('50,56,32', .8); g.fill();
+      var n = g.createLinearGradient(0, H, 0, h); n.addColorStop(0, 'rgba(198,232,222,0)'); n.addColorStop(.14, 'rgba(150,204,192,.95)'); n.addColorStop(.45, '#4f9092'); n.addColorStop(1, '#24565c'); bo(1); g.fillStyle = n; g.fill();
       g.save(); bo(1); g.clip();
       if (rung.complete && rung.width) {    // bóng rừng soi xuống nước, lay theo sóng
         var sh = rung.height * .3, k2 = w * 1.2 / rung.width, cd = (h - H) * .7, buoc = 6;
@@ -197,19 +196,20 @@ var Cach = (function () {
         g.globalAlpha = 1;
       }
       // mép nước tối hơn cho thấy độ sâu
-      [-1, 1].forEach(function (s) { g.beginPath(); for (var i = 0; i <= 30; i++) { var z = i / 30; g[i ? 'lineTo' : 'moveTo'](giua(z) + s * nua(z) * .97, Y(z)); } g.strokeStyle = 'rgba(10,36,32,.35)'; g.lineWidth = 26; g.stroke(); g.lineWidth = 9; g.stroke(); });
+      [-1, 1].forEach(function (s) { g.beginPath(); for (var i = 0; i <= 30; i++) { var z = i / 30; g[i ? 'lineTo' : 'moveTo'](giua(z) + s * nua(z) * .97, Y(z)); } g.strokeStyle = mau('10,36,32', .35); g.lineWidth = 26; g.stroke(); g.lineWidth = 9; g.stroke(); });
       g.lineCap = 'round';
       gon.forEach(function (o) { var z = (o.z + t * o.d * .35) % 1, hw = nua(z), x = giua(z) + o.x * hw, y = Y(z), dai = hw * (.05 + o.d * .7), dx = giua(z + .02) - giua(z), dy = Y(z + .02) - Y(z), dd = Math.hypot(dx, dy) || 1, ux = dx / dd * dai, uy = dy / dd * dai, a = (.14 + .2 * Math.sin(t * 2 + o.p)) * Math.sin(z * Math.PI); if (a <= 0) return;
         g.strokeStyle = o.s ? 'rgba(235,255,250,' + a + ')' : 'rgba(6,40,44,' + a * 1.3 + ')'; g.lineWidth = .8 + (1 - z) * 2.2; g.beginPath(); g.moveTo(x - ux, y - uy); g.quadraticCurveTo(x - uy * .12, y + ux * .12 * (o.s ? 1 : -1), x + ux, y + uy + Math.sin(t * 3 + o.p) * 1.5); g.stroke(); });
       lap.forEach(function (o) { var a = Math.pow(Math.max(0, Math.sin(t * o.v + o.p)), 8); if (a < .05) return; var x = giua(o.z) + o.x * nua(o.z), y = Y(o.z), R = 2 + (1 - o.z) * 5; g.strokeStyle = 'rgba(255,255,235,' + a + ')'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x - R, y); g.lineTo(x + R, y); g.moveTo(x, y - R * .6); g.lineTo(x, y + R * .6); g.stroke(); });
       g.restore();
-      co.forEach(function (o) { var hw = nua(o.z), x = giua(o.z) + o.b * hw * (1.04 + o.lech), y = Y(o.z), s = (1 - o.z * .85), cy = 30 * o.h * s, lay = Math.sin(t * 1.3 + o.p) * 4 * s;
+      co.forEach(function (o) { g.globalAlpha = Math.min(1, (1 - o.z) * 2.2); var hw = nua(o.z), x = giua(o.z) + o.b * hw * (1.04 + o.lech), y = Y(o.z), s = (1 - o.z * .85), cy = 30 * o.h * s, lay = Math.sin(t * 1.3 + o.p) * 4 * s;
         g.strokeStyle = ['#4f7d34', '#6c9a40', '#86ad4c'][(o.p | 0) % 3]; g.lineWidth = 1 + 2.4 * s; [-.45, 0, .5].forEach(function (l) { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l * cy * .4, y - cy * .7, x + l * cy + lay, y - cy * (1 - Math.abs(l) * .35)); g.stroke(); });
         if (o.hoa) { g.fillStyle = (o.p | 0) % 2 ? '#fff4d6' : '#f6c1c8'; g.beginPath(); g.arc(x + lay, y - cy, 2 + 3.5 * s, 0, 7); g.fill(); } });
-      da.forEach(function (o) { var hw = nua(o.z), x = giua(o.z) + o.b * hw * (1 + o.lech), y = Y(o.z), R = (7 + 17 * o.to) * (1 - o.z * .86);
+      da.forEach(function (o) { g.globalAlpha = Math.min(1, (1 - o.z) * 2.2); var hw = nua(o.z), x = giua(o.z) + o.b * hw * (1 + o.lech), y = Y(o.z), R = (7 + 17 * o.to) * (1 - o.z * .86);
         if (o.lech < .03) { g.strokeStyle = 'rgba(235,255,250,' + (.3 + .15 * Math.sin(t * 3 + o.to * 9)) + ')'; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y + R * .28, R * 1.22, R * .46, 0, 0, 7); g.stroke(); }
         var m = g.createRadialGradient(x - R * .35, y - R * .45, R * .1, x, y, R * 1.2); m.addColorStop(0, ['#cfc9b4', '#b9bfae', '#c6b8a0'][o.mau]); m.addColorStop(1, ['#55564a', '#47503f', '#5a5142'][o.mau]); g.fillStyle = m; g.beginPath(); g.ellipse(x, y, R, R * .66, 0, 0, 7); g.fill();
         g.fillStyle = 'rgba(106,142,62,.75)'; g.beginPath(); g.ellipse(x - R * .15, y - R * .46, R * .55, R * .18, -.15, 0, 7); g.fill(); });
+      g.globalAlpha = 1;
     }
     var tha = 0, tiep = 0;
     b.chay(function (dt, t) {

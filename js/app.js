@@ -212,5 +212,5 @@
     baoTin(XEM ? '' : a[1].cu ? 'Chưa nối được với cây chung. Đây là hình cây lần cuối bạn thấy.' : !Api.chung ? 'Bản thử: cây này mới nằm trên máy bạn, chưa phải cây chung.' : '', 7);
     setInterval(function () { if (!document.hidden && !dangDien && man.hidden && Api.chung) tai(); gio(); }, C.LAM_MOI * 1000);
   });
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {});
 })();

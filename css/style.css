@@ -122,3 +122,4 @@ textarea{width:100%;font:inherit;font-size:17px;line-height:1.6;padding:16px;bor
 .chon-lai{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(28px + env(safe-area-inset-bottom));z-index:40;background:var(--giay);color:var(--rung);border-radius:999px;padding:12px 22px;min-height:48px;white-space:nowrap;box-shadow:0 8px 24px rgba(8,24,14,.35)}.chon-lai b{text-decoration:underline}
 .troi-dem{position:absolute;inset:0;background:linear-gradient(#0b1533,#1d2f5c 55%,#3b4a6b 82%,#1f3b2d)}.troi-dem canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .suoi canvas{position:absolute;inset:0;width:100%;height:100%}.suoi .chi-dan{color:#1f3b2d;text-shadow:0 0 8px #fff,0 0 8px #fff}
+.man:has(.suoi) h2{color:#1f3b2d;text-shadow:0 0 8px #fff,0 0 8px #fff}
