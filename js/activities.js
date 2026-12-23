@@ -112,16 +112,20 @@ var Cach = (function () {
     var nhac = el('p', 'chi-dan', 'Gõ thỏa thích đi, mạnh bao nhiêu cũng được'), luoi = el('div', 'nam-luoi'), h = [], song = true, nams = []; nhac.setAttribute('aria-live', 'polite');
     [1, 2, 3, 4].forEach(function (so, i) {
       var b = el('button', 'nam'); b.type = 'button'; b.setAttribute('aria-label', 'Trống nấm ' + (i + 1));
-      b.appendChild(img('trong-' + so));
+      b.appendChild(img('trong-' + so + '-cau'));
+      ['diu', 'nghich'].forEach(function (m) { new Image().src = 'assets/trong-' + so + '-' + m + '.webp'; });
       b.onpointerdown = function (e) { e.preventDefault(); danh(i); }; b.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); danh(i); } }; luoi.appendChild(b); nams.push(b);
     });
     hop.append(nhac, luoi);
+    // nấm cáu kỉnh lúc đầu, dịu lại khi vào nhịp, rồi tinh nghịch khi nhịp chậm
+    function mat(i, m) { nams[i].firstChild.src = 'assets/trong-' + (i + 1) + '-' + m + '.webp'; }
+    function caNhom(m) { nams.forEach(function (x, i) { mat(i, m); }); }
     function danh(i) { Am.trong(i); rung(18); nams[i].classList.remove('go'); void nams[i].offsetWidth; nams[i].classList.add('go'); }
     function hen(f, s) { h.push(setTimeout(function () { if (song) f(); }, s * 1000)); }
     hen(function () {
-      nhac.textContent = 'Giờ gõ theo cây nấm đang sáng nhé'; var n = 0, tong = 26;
-      (function tiep() { if (n >= tong) { nhac.textContent = 'Nghe tim mình đập chậm lại'; return hen(xong, 3.2); }
-        var i = [0, 2, 1, 3][n % 4], nhip = .62 + 1.5 * Math.pow(n / tong, 1.3); nams.forEach(function (x) { x.classList.remove('sang'); }); nams[i].classList.add('sang'); if (n === 16) nhac.textContent = 'Chậm thôi, gõ nhẹ dần'; n++; hen(tiep, nhip); })();
+      nhac.textContent = 'Giờ gõ theo cây nấm đang sáng nhé'; caNhom('diu'); var n = 0, tong = 26;
+      (function tiep() { if (n >= tong) { nhac.textContent = 'Nghe tim mình đập chậm lại'; caNhom('nghich'); return hen(xong, 3.2); }
+        var i = [0, 2, 1, 3][n % 4], nhip = .62 + 1.5 * Math.pow(n / tong, 1.3); nams.forEach(function (x) { x.classList.remove('sang'); }); nams[i].classList.add('sang'); if (n >= 16) mat(i, 'nghich'); if (n === 16) nhac.textContent = 'Chậm thôi, gõ nhẹ dần'; n++; hen(tiep, nhip); })();
     }, 18);
     return function () { song = false; h.forEach(clearTimeout); };
   }
