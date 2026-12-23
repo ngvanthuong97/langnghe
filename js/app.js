@@ -77,14 +77,18 @@
   function thoiLam() { choDong = null; dongMan(); goiY(); }            // bỏ giữa chừng thì cây không đổi
 
   /* ---------- 2. Cây nhận ngay, rồi mới hỏi có muốn giải toả ---------- */
-  function bay(img) {                       // khuôn mặt vừa chọn bay lên tán cây
+  function bay(img) {                       // từ khuôn mặt vừa chọn, một đốm sáng bay lên tán cây
     var r = img && img.getBoundingClientRect();
     return function () {
       if (!r || !r.width || !document.body.animate || matchMedia('(prefers-reduced-motion:reduce)').matches) return Promise.resolve();
-      var d = el('div', 'bay'), x = r.left + r.width / 2, y = r.top + r.height / 2; d.appendChild(anh(luot.c.mat)); d.style.left = x + 'px'; d.style.top = y + 'px'; document.body.appendChild(d);
-      var dx = innerWidth / 2 - x, dy = innerHeight * .34 - y;
-      var a = d.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: 'translate(calc(-50% + ' + dx * .4 + 'px),calc(-50% + ' + (dy * .5 - 60) + 'px)) scale(1.15)', opacity: 1, offset: .45 }, { transform: 'translate(calc(-50% + ' + dx + 'px),calc(-50% + ' + dy + 'px)) scale(.2)', opacity: .2 }], { duration: 1300, easing: 'ease-in-out', fill: 'forwards' });
-      return new Promise(function (xong) { a.onfinish = a.oncancel = function () { d.remove(); xong(); }; });
+      var x = r.left + r.width / 2, y = r.top + r.height / 2, dx = innerWidth / 2 - x, dy = innerHeight * .34 - y, cho = [];
+      for (var i = 0; i < 5; i++) (function (i) {      // đốm chính và bốn đốm nhỏ theo đuôi
+        var d = el('div', 'bay'), k = i ? .55 - i * .08 : 1, lech = i ? (i % 2 ? 1 : -1) * (8 + i * 5) : 0; d.style.left = x + 'px'; d.style.top = y + 'px'; document.body.appendChild(d);
+        function o(px, py, co, mo, moc) { return { transform: 'translate(calc(-50% + ' + px + 'px),calc(-50% + ' + py + 'px)) scale(' + co * k + ')', opacity: mo, offset: moc }; }
+        var a = d.animate([o(0, 0, .8, .9, 0), o(lech, -20, 1.4, 1, .16), o(dx * .45 - lech, dy * .5 - 60, 1, 1, .55), o(dx, dy, .7, 1, .88), o(dx, dy, 1.9, 0, 1)], { duration: 1500, delay: i * 70, easing: 'cubic-bezier(.35,.1,.65,.9)', fill: 'both' });
+        cho.push(new Promise(function (xong) { a.onfinish = a.oncancel = function () { d.remove(); xong(); }; }));
+      })(i);
+      return Promise.all(cho);
     };
   }
   function gop(img) {

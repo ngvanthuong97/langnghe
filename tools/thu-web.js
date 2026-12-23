@@ -42,7 +42,7 @@ mo('gửi lời',async p=>{await cach(p,7);await p.click('.cau >> nth=1');await 
 mo('gom đom đóm',async p=>{await cach(p,8);await xong(p,80000)}),
 mo('lọ niềm vui',async p=>{await cach(p,9);await p.fill('textarea','Được mẹ gọi');await p.click('text=Cất vào lọ');await xong(p)}),
 mo('màn chọn và thông tin',async(p,s)=>{await p.click('#nut-hoi');await p.waitForTimeout(500);await s('hoi');await p.click('.dong');await p.click('#nut-tin');await p.waitForTimeout(400);await s('tin');await p.click('.dong')}),
-mo('khuôn mặt bay lên cây',async(p,s)=>{await p.click('#nut-hoi');await p.waitForTimeout(500);await p.click('.t-vui');await p.waitForTimeout(550);await s('bay');A.equal(await p.locator('.bay').count(),1);await the(p);A.equal(await p.locator('.bay').count(),0)}),
+mo('đốm sáng bay lên cây',async(p,s)=>{await p.click('#nut-hoi');await p.waitForTimeout(500);await p.click('.t-vui');await p.waitForTimeout(550);await s('bay');A.equal(await p.locator('.bay').count(),5);A.equal(await p.locator('.bay img').count(),0);await the(p);A.equal(await p.locator('.bay').count(),0)}),
 mo('màn 320px',async(p,s)=>{await chon(p,'buon');await p.waitForTimeout(500);await s('320ket');await p.click('text=Ngồi ngắm cây');await p.click('#nut-hoi');await p.waitForTimeout(400);await s('320a');await p.click('.dong');await cach(p,3);await s('320b')},{w:320,h:568}),
 mo('thu hoạch và lên mốc',async(p,s)=>{await p.click('text=Xem trước');await p.click('text=Diễn thu hoạch');await p.waitForTimeout(2600);await s('hai');await p.waitForTimeout(6000);const z=await cay(p);A.equal(z.hai,4);A.equal(z.moc,1)},{q:'?xem=1'}),
 ]);
