@@ -149,7 +149,7 @@ var LuatCay = (function () {
     hai_moi_ngay: 1,           // mỗi ngày hái tối đa mấy lần, để mốc không trôi quá nhanh khi đông người
     luot_moi_thiet_bi_ngay: 3, // mỗi thiết bị tính tối đa mấy lượt một ngày
     luot_toi_da_moi_phut: 60,  // chặn phá: quá số này trong một phút thì cây đứng yên
-    moc_1: 4, moc_2: 12, moc_3: 30, moc_4: 60, moc_5: 120, moc_6: 240
+    moc_1: 10, moc_2: 40, moc_3: 100, moc_4: 200, moc_5: 400, moc_6: 800
   };
 
   function cauHinh(c) {

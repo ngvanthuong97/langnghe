@@ -247,9 +247,10 @@ var Cay = (function () {
     nhanVat(g, an.wisp || (ngu ? 'wispNgu' : 'wisp'), 712, 1046, ngu && !an.wisp ? 108 : 138, false, t, 2);
   }
   function anhSang(g, w, h, t) {
-    if (dem > .01) { g.globalCompositeOperation = 'multiply'; g.fillStyle = 'rgba(' + Math.round(lerp(255, 104, dem)) + ',' + Math.round(lerp(255, 122, dem)) + ',' + Math.round(lerp(255, 178, dem)) + ',1)'; g.fillRect(0, 0, w, h); }
+    if (dem > .01) { g.globalCompositeOperation = 'multiply'; g.fillStyle = 'rgba(' + Math.round(lerp(255, 172, dem)) + ',' + Math.round(lerp(255, 186, dem)) + ',' + Math.round(lerp(255, 226, dem)) + ',1)'; g.fillRect(0, 0, w, h); }
     g.globalCompositeOperation = 'lighter';
     function quang(x, y, R, m, a) { var X = OX + x * S, Y = OY + y * S, r = R * S, c = g.createRadialGradient(X, Y, 0, X, Y, r); c.addColorStop(0, 'rgba(' + m + ',' + a + ')'); c.addColorStop(1, 'rgba(' + m + ',0)'); g.fillStyle = c; g.fillRect(X - r, Y - r, r * 2, r * 2); }
+    if (dem > .01) quang(500, 520, 520, '255,222,160', .2 * dem);     // ánh trăng ấm quanh cây, để đêm vẫn nhìn rõ
     if (mocHien >= 1) DEN.forEach(function (d, i) { if (d.x) quang(d.x, d.y, 60 + 34 * dem, '255,206,96', (.28 + .4 * dem) * (.85 + .15 * Math.sin(t * 2 + i))); });
     if (cap() >= 3) quang(494, 806, 90, '255,190,90', .2 + .5 * dem);
     if (cap() >= 4) { quang(500, 380, 520, '196,255,190', .06 + .16 * dem); for (var k = 0; k < 26; k++) { var f = (t * .05 + k * .137) % 1; quang(140 + (k * 173 % 720) + Math.sin(t * .5 + k) * 18, 980 - f * 860, 13, '226,255,190', Math.sin(f * Math.PI) * .75); } }

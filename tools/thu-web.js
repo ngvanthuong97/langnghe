@@ -48,6 +48,6 @@ mo('Wisp ngủ lúc 23 giờ',async(p,s)=>{await p.waitForTimeout(600);await s('
 mo('rụng quá số lá vàng vẫn còn lá để rụng',async p=>{const r=await p.evaluate(()=>{const a=[];for(let i=0;i<10;i++){Cay.rung();a.push(Cay.demLa().vang)}return a});A.deepEqual(r.slice(0,8),[5,4,3,2,1,0,5,4],r.join())}),
 mo('chạm nhầm thì chọn lại được, cây không đổi',async(p,s)=>{await p.click('#nut-hoi');await p.click('.t-buon');await p.waitForTimeout(600);await s('chonlai');await p.click('.chon-lai');await p.waitForTimeout(2500);A.equal((await cay(p)).so,0);A.equal(await p.locator('#ket:not([hidden])').count(),0);await p.click('.t-vui');await the(p);A.equal((await cay(p)).so,1);A.equal(await p.locator('.chon-lai').count(),0)}),
 mo('màn 320px',async(p,s)=>{await chon(p,'buon');await p.waitForTimeout(500);await s('320ket');await p.click('text=Ngồi ngắm cây');await p.click('#nut-hoi');await p.waitForTimeout(400);await s('320a');await p.click('.dong');await cach(p,3);await s('320b')},{w:320,h:568}),
-mo('thu hoạch và lên mốc',async(p,s)=>{await p.click('text=Xem trước');await p.click('text=Diễn thu hoạch');await p.waitForTimeout(2600);await s('hai');await p.waitForTimeout(6000);const z=await cay(p);A.equal(z.hai,4);A.equal(z.moc,1)},{q:'?xem=1'}),
+mo('thu hoạch và lên mốc',async(p,s)=>{await p.click('text=Xem trước');await p.click('text=Diễn thu hoạch');await p.waitForTimeout(2600);await s('hai');await p.waitForTimeout(6000);const z=await cay(p);A.equal(z.hai,4);A.equal(z.moc,0)},{q:'?xem=1'}),
 ]);
 console.log('đạt',dat,'hỏng',hong);await b.close()})()
