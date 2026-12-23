@@ -30,14 +30,14 @@ var ND = {
     'Đi chậm cũng là đang đi.', 'Có người từng thấy giống bạn lúc này. Bạn không lạ lùng gì đâu.', 'Khóc được thì cứ khóc. Không ai phải mạnh mẽ cả ngày.',
     'Ngày mai chưa cần nghĩ tới. Hôm nay mình đi từng chút một.', 'Cảm ơn bạn đã ghé gốc cây hôm nay.', 'Gửi bạn một lời chúc ấm áp từ phía bên kia của rừng.',
     'Lỗi lầm hôm nay không phải là con người bạn.', 'Mong bạn gặp một điều dễ thương trước khi hết ngày.', 'Bạn được phép nghỉ ngơi.',
-    'Bạn không một mình dưới gốc cây này.', 'Những điều nhỏ bạn làm hôm nay vẫn có ý nghĩa.', 'Mong ai đó nói với bạn một câu thật dịu dàng hôm nay. Nếu chưa có thì đây.'
+    'Bạn không một mình dưới gốc cây này.', 'Những điều nhỏ bạn làm hôm nay vẫn có ý nghĩa.', 'Mong ai đó nói với bạn một câu thật dịu dàng hôm nay. Nếu chưa ai nói, câu này dành cho bạn.'
   ],
   // Lời cây đáp lại, theo cảm xúc lúc đầu và cảm giác sau đó: nhe = nhẹ hơn, vay = vẫn vậy, nang = nặng hơn.
   // Nguyên tắc: không khen chê, không giục, không hứa sẽ hết buồn.
   xong: {
     vui: {
-      nhe: ['Niềm vui của bạn vừa lan ra khắp tán cây.', 'Cả khu rừng nghe thấy tiếng cười của bạn.'],
-      vay: ['Vui vừa vừa cũng là vui. Cây giữ lại giúp bạn nhé.', 'Cảm ơn bạn đã mang niềm vui tới gốc cây.'],
+      nhe: ['Niềm vui của bạn vừa lan ra khắp tán cây.', 'Cả khu rừng nghe thấy niềm vui của bạn.'],
+      vay: ['Vui một chút cũng là vui. Cây giữ lại giúp bạn nhé.', 'Cảm ơn bạn đã mang niềm vui tới gốc cây.'],
       nang: ['Niềm vui có lúc chùng xuống một chút, không sao cả.', 'Cảm ơn bạn đã nói thật. Cây vẫn nhớ niềm vui lúc nãy.']
     },
     binhyen: {
@@ -47,7 +47,7 @@ var ND = {
     },
     buon: {
       nhe: ['Nỗi buồn vừa nhẹ đi một chút rồi. Mình đi từ từ thôi.', 'Cảm ơn bạn đã ở lại với mình tới cuối.'],
-      vay: ['Chưa nhẹ hơn cũng không sao. Bạn không cần phải nhẹ hơn ngay.', 'Buồn cần thời gian. Cây giữ giùm bạn một phần nhé.'],
+      vay: ['Chưa nhẹ hơn cũng không sao. Bạn không cần phải nhẹ hơn ngay.', 'Buồn cần thời gian. Bạn cứ thong thả.'],
       nang: ['Cảm ơn bạn đã nói thật. Nặng quá thì để cây đỡ cùng.', 'Có những nỗi buồn cần thêm một người ở cạnh. Bạn thử gọi cho ai đó mình tin nhé.']
     },
     gian: {
@@ -57,17 +57,17 @@ var ND = {
     },
     lo: {
       nhe: ['Nếu hơi thở đã chậm lại một chút, vậy là đủ cho lúc này.', 'Nỗi lo vừa nhỏ đi một chút. Vậy là đủ cho lúc này.'],
-      vay: ['Lo mà vẫn ngồi lại được với mình là đã cố gắng nhiều rồi.', 'Điều đang lo chưa cần giải quyết ngay bây giờ đâu.'],
+      vay: ['Lo thì cứ lo, bạn vẫn có thể ngồi đây một lát.', 'Điều đang lo chưa cần giải quyết ngay bây giờ đâu.'],
       nang: ['Đặt hai bàn chân xuống đất nhé. Bạn đang ở đây, cây cũng ở đây.', 'Lo nhiều quá thì đừng lo một mình. Kể cho một người bạn tin nhé.']
     },
     met: {
       nhe: ['Bạn vừa cho mình nghỉ một lát rồi.', 'Nhẹ người hơn rồi thì cứ thong thả nhé.'],
       vay: ['Một lát có khi chưa đủ. Khi có thể, hãy cho mình nghỉ thêm nhé.', 'Bạn không cần phải khỏe lại ngay.'],
-      nang: ['Hôm nay bạn đã gánh nhiều rồi. Đặt bớt xuống gốc cây này nhé.', 'Khi có thể, hãy cho mình nghỉ thêm. Mệt kéo dài hoặc kèm triệu chứng lạ thì nên đi khám nhé.']
+      nang: ['Nếu hôm nay nặng quá, đặt bớt xuống gốc cây này nhé.', 'Khi có thể, hãy cho mình nghỉ thêm. Mệt kéo dài hoặc kèm triệu chứng lạ thì nên đi khám nhé.']
     },
     codon: {
       nhe: ['Có cây ở đây cùng bạn, và gốc cây này luôn có chỗ cho bạn.', 'Cảm ơn bạn đã ghé gốc cây.'],
-      vay: ['Bạn cứ ngồi đây, không cần nói gì thêm.', 'Trên cành này có lá của nhiều người từng thấy giống bạn.'],
+      vay: ['Bạn cứ ngồi đây, không cần nói gì thêm.', 'Cũng có người từng ngồi đây và thấy giống bạn.'],
       nang: ['Cô đơn nặng lắm. Bạn thử nhắn cho một người, chỉ một câu ngắn thôi cũng được.', 'Cây ở đây với bạn. Và có những người thật cũng muốn nghe bạn.']
     },
     khota: {

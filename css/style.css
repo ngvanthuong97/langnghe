@@ -40,7 +40,7 @@ h1,h2,p{margin:0}
 .mat{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:500;font-size:14.5px;border-radius:18px;padding:4px 0}
 .mat span{width:min(72px,18vw);aspect-ratio:1;border-radius:50%;overflow:hidden;background:#e4eccf;display:block;box-shadow:inset 0 0 0 2px rgba(45,82,64,.12);transition:transform .15s}
 .mat:active span{transform:scale(.93)}
-.mat img{width:100%;height:100%;object-fit:cover;object-position:50% 0;transform:translateY(7%)}
+.mat img{width:100%;height:100%;object-fit:contain;transform:scale(.96) translateY(2%)}
 .mat.t-gian span{background:#f3d3c0}.mat.t-buon span,.mat.t-codon span{background:#cfdfe6}.mat.t-lo span{background:#e3d9ea}.mat.t-met span{background:#dcdccf}.mat.t-vui span{background:#fbe5a9}
 .nho{font-size:13.5px;color:var(--mo)}
 .nho a,.nho button{color:var(--rung2);text-decoration:underline;text-underline-offset:3px;padding:0}
