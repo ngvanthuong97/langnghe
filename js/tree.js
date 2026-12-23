@@ -3,7 +3,7 @@
 var Cay = (function () {
   var W = 1000, DAT = 1000;                 // thế giới rộng 1000, mặt đất ở y = 1000
   var NGA = { x: 500, y: 640 };             // chạc cây: tán lớn dần quanh điểm này
-  var CAP = { 1: { tan: .84, than: .8, la: .78 }, 2: { tan: .9, than: .95, la: .9 }, 3: { tan: .94, than: 1.12, la: 1.02 }, 4: { tan: .96, than: 1.32, la: 1.1 } };
+  var CAP = { 1: { tan: .84, than: .8, la: .78 }, 2: { tan: .9, than: .95, la: .9 }, 3: { tan: .91, than: 1.12, la: 1.0 }, 4: { tan: .93, than: 1.32, la: 1.1 } };
   var ANH = {
     rung: 'assets/rung.webp', tibo: 'assets/tibo-cuoi.webp', tiboNghe: 'assets/tibo-nghe.webp', tiboChi: 'assets/tibo-chi.webp',
     wisp: 'assets/wisp-chao.webp', wispNgu: 'assets/wisp-ngu.webp', wispAn: 'assets/wisp-an.webp',
@@ -164,10 +164,18 @@ var Cay = (function () {
     3: [[455, 165], [560, 170], [180, 560], [825, 555]],
     4: [[430, 135], [520, 115], [610, 140], [330, 170], [695, 175], [120, 575], [190, 640], [285, 665], [880, 565], [815, 635], [720, 668], [105, 700], [205, 728], [890, 700], [805, 732]]
   };
-  var LOT = { 2: [[300, 700], [400, 720], [600, 715], [700, 695], [200, 685], [805, 680], [500, 645], [460, 745], [545, 740]] };
-  LOT[3] = LOT[2].concat([[315, 760], [690, 755], [395, 780], [605, 775], [150, 720], [855, 715], [500, 705], [240, 740], [760, 735]]);
-  LOT[4] = LOT[3].concat([[105, 760], [895, 755], [210, 795], [790, 790], [300, 815], [700, 810], [440, 790], [565, 785], [130, 805], [870, 800]]);
+  var LOT = { 2: [[300, 700], [400, 720], [600, 715], [700, 695], [200, 685], [805, 680], [500, 645], [460, 745], [545, 740], [500, 700], [345, 660], [660, 655]] };
+  LOT[3] = LOT[2].concat([[315, 752], [690, 748], [395, 775], [605, 770], [165, 708], [840, 705], [255, 728], [745, 722]]);
+  LOT[4] = LOT[3].concat([[105, 760], [210, 795], [300, 815], [700, 800], [440, 790], [565, 785], [130, 805], [890, 730]]);
   function veLot(g, cp) { var r = rng(55); (LOT[cp] || []).forEach(function (p) { chumLa(g, p[0], p[1], cp === 2 ? 10 : 13, cp === 2 ? 55 : 66, r, CAP[cp].la); }); }
+  function veHoa(g) {
+    var r = rng(91), i, k, cho = [[250, 300], [380, 210], [620, 200], [760, 300], [160, 440], [850, 430], [330, 420], [690, 450], [500, 300], [230, 560], [780, 570], [420, 620], [590, 600], [140, 680], [300, 760], [705, 750], [520, 480], [860, 640]];
+    cho.forEach(function (p, n) {
+      for (i = 0; i < 4; i++) { var x = p[0] + (r() - .5) * 54, y = p[1] + (r() - .5) * 40, R = 8 + r() * 3.5;
+        g.fillStyle = n % 3 ? '#ffd1dc' : '#fff7e2'; for (k = 0; k < 5; k++) { var a = k * 1.2566 + n; g.beginPath(); g.ellipse(x + Math.cos(a) * R * .7, y + Math.sin(a) * R * .7, R * .62, R * .44, a, 0, 7); g.fill(); }
+        g.fillStyle = '#f4ac2c'; g.beginPath(); g.arc(x, y, R * .34, 0, 7); g.fill(); }
+    });
+  }
   function chumLa(g, x, y, n, R, r, to) {
     for (var i = 0; i < n; i++) {
       var a = i * 2.4 + r() * .8, d = Math.sqrt((i + .5) / n) * R, px = x + Math.cos(a) * d, py = y + Math.sin(a) * d * .7, ten = '3' + (i % 3) + (py < y ? 2 : i % 2), c = la_sp[ten], k = (.38 + r() * .1) * to;
@@ -199,6 +207,7 @@ var Cay = (function () {
     veLot(g, cp);
     if (hinh['than' + cp]) g.drawImage(hinh['than' + cp], 0, 0, 1000, 1040);
     veChum(g, cp, noi);
+    if (cp === 2 && hinh.than3) { g.save(); g.beginPath(); g.arc(487, 795, 24, 0, 7); g.clip(); g.drawImage(hinh.than3, 643, 1088, 96, 96, 463, 771, 48, 48); g.restore(); }
     // rêu và cỏ quanh gốc
     for (i = 0; i < 150; i++) {
       var a = r(), x = 500 + (r() < .5 ? -1 : 1) * Math.pow(a, .8) * 74 * th, y2 = 994 - Math.pow(r(), 2.1) * 120; if (cp >= 3 && Math.abs(x - 500) < 46) continue;
@@ -311,6 +320,7 @@ var Cay = (function () {
     for (i = 0; i < cho; i++) if (la[i].sau) veLa(g, i, t);
     if (mocHien >= 1) veDen(g, t);
     for (i = 0; i < cho; i++) if (!la[i].sau) veLa(g, i, t);
+    if (cap() === 4) veHoa(g);       // cổ thụ nở hoa, dấu riêng của cấp 4
     for (i = 0; i < 24; i++) veQua(g, i, t);
     if (mocHien >= 3) veXichDu(g, t);
     var an = thoai || {};
