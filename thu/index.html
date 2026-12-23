@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<base href="../"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lắng Nghe · Cây cảm xúc chung của Rừng Thì Thầm</title>
+<meta name="description" content="Một cây lớn chung cho mọi người. Kể cho cây nghe bạn đang thấy thế nào, thử một cách cho nhẹ lòng, rồi góp lại một chiếc lá.">
+<meta name="theme-color" content="#1f3b2d">
+<meta property="og:title" content="Lắng Nghe · Cây cảm xúc chung">
+<meta property="og:description" content="Kể cho cây nghe bạn đang thấy thế nào, rồi góp lại một chiếc lá.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ngvanthuong97.github.io/langnghe/">
+<meta property="og:image" content="https://ngvanthuong97.github.io/langnghe/assets/og.jpg">
+<link rel="icon" href="assets/icon-192.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/fonts.css"><link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="canh" role="img" aria-label="Cây cảm xúc chung của mọi người"></canvas>
+<div class="cho" id="cho" role="status"><img src="assets/wisp-ngu.webp" alt=""><p>Rừng đang thức dậy…</p></div>
+
+<header class="dau">
+  <div class="ten"><img src="assets/logo.png" alt="" width="36" height="36"><div><h1>Lắng Nghe</h1><p id="moc-chu"></p></div></div>
+  <div class="dau-nut">
+    <button type="button" id="nut-am" class="tron nut-am" aria-label="Tắt tiếng" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z"/><path class="song" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="cam" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
+    <button type="button" id="nut-tin" class="tron" aria-label="Về cây này"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.600v.1"/></svg></button>
+  </div>
+</header>
+<p id="thong-bao" class="thong-bao" role="status" hidden></p>
+
+<main class="day" id="day">
+  <button type="button" class="hoi" id="nut-hoi"><img src="assets/wisp-chao.webp" alt=""><span><b>Hôm nay bạn đang thấy thế nào?</b><small>Chạm vào đây, kể cho cây nghe</small></span></button>
+  <button type="button" class="giup" data-mo="giup">Mình cần người giúp</button>
+</main>
+
+<div class="ket" id="ket" hidden></div>
+<div class="man" id="man" hidden></div>
+<div class="phu" id="phu" hidden><section class="to" id="to" role="dialog" aria-modal="true" tabindex="-1"></section></div>
+<div class="xem" id="xem" hidden></div>
+<noscript><p class="thong-bao" style="display:block">Trang này cần bật JavaScript để vẽ cây.</p></noscript>
+
+<script src="js/config.js"></script><script src="js/engine.js"></script><script src="js/content.js"></script><script src="thu/cap4.js"></script><script src="thu/api.js"></script>
+<script src="js/audio.js"></script><script src="thu/tree.js"></script><script src="js/activities.js"></script><script src="js/app.js"></script>
+</body>
+</html>
