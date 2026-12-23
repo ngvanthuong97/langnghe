@@ -224,10 +224,18 @@ var Cay = (function () {
     var c = la_sp[st + '' + l.kieu + l.sac];
     g.save(); g.translate(p.x + gio * 2.2, p.y); g.rotate(a); g.scale(k, k); g.drawImage(c, -c.width / 2, -c.height / 2); g.restore();
   }
+  function veCumHoa(g, x, y, k) {
+    var j, m, o = [[0, -4, 12], [-17, 8, 9.5], [15, 11, 9]];
+    for (j = 0; j < 3; j++) { var X = x + o[j][0] * k, Y = y + o[j][1] * k, R = o[j][2] * k;
+      g.fillStyle = j === 1 ? '#fff7e2' : '#ffc4d4'; g.strokeStyle = 'rgba(150,60,90,.45)'; g.lineWidth = 1;
+      for (m = 0; m < 5; m++) { var a = m * 1.2566 + j; g.beginPath(); g.ellipse(X + Math.cos(a) * R * .7, Y + Math.sin(a) * R * .7, R * .62, R * .46, a, 0, 7); g.fill(); g.stroke(); }
+      g.fillStyle = '#f4ac2c'; g.beginPath(); g.arc(X, Y, R * .36, 0, 7); g.fill(); }
+  }
   function veQua(g, i, t) {
     var st = s.qua[i]; if (st === '0') return;
     var q = quaCho[i], p = P(q), a = Math.sin(t * 1.1 + q.pha) * .06, k = 1;
     for (var z = 0; z < hieu.length; z++) if (hieu[z].i === i && hieu[z].loai === 'qua') k = 1 + Math.sin(Math.min(1, hieu[z].t / .8) * Math.PI) * .4;
+    if (st === '5') { veCumHoa(g, p.x + a * 30, p.y - 8, k); return; }
     g.strokeStyle = '#5a4028'; g.lineWidth = 2; g.beginPath(); g.moveTo(p.x, p.y - 44); g.lineTo(p.x, p.y - 26); g.stroke();
     g.save(); g.translate(p.x, p.y - 30); g.rotate(a); g.scale(k, k); g.drawImage(qua_sp[st], -40, -10, 80, 80); g.restore();
   }

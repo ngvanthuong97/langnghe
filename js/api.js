@@ -8,7 +8,7 @@ var Api = (function () {
   function ngay() { return new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }); }
   var sid = doc('sid', null); if (!sid) { sid = ngau(10); ghi('sid', sid); }
 
-  function hopLe(s) { return s && /^[02-5]{168}$/.test(s.la) && /^[0-4]{24}$/.test(s.qua); }
+  function hopLe(s) { return s && /^[02-5]{168}$/.test(s.la) && /^[0-5]{24}$/.test(s.qua); }
   function goi(opt, giay) {
     var ac = new AbortController(), h = setTimeout(function () { ac.abort(); }, (giay || 15) * 1000);
     opt = opt || {}; opt.signal = ac.signal; opt.redirect = 'follow';

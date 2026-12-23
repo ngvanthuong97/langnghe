@@ -6,16 +6,17 @@
    lượt còn nặng thì cây giữ giùm một chiếc lá vàng, vài ngày sau lá tự xanh lại.
 
    Mã trạng thái lá : 0 trống · 2 vàng · 3 xanh · 4 chồi · 5 lá non
-   Mã trạng thái quả: 0 trống · 1 nhỏ · 2 to · 3 già · 4 chín đỏ */
+   Mã trạng thái quả: 0 trống · 5 hoa · 1 nhỏ · 2 to · 3 già · 4 chín đỏ (lớn theo thứ tự đó: lá, hoa, rồi quả) */
 var LuatCay = (function () {
   var CANH = 12, SO_LA = 168, SO_QUA = 24;
+  var LON = { 0: 5, 5: 1, 1: 2, 2: 3, 3: 4 };   // bậc kế tiếp của một chỗ quả
 
   var MAC_DINH = {
     la_moi_luot_tot: 2,        // mỗi lượt nhẹ hơn chạm mấy lá
     la_vang_moi_luot_nang: 1,  // mỗi lượt còn nặng, cây giữ giùm mấy lá vàng
     so_ngay_giu_la_vang: 3,    // lá vàng tự xanh lại sau mấy ngày
     phan_tram_la_xanh: 50,     // luôn có ít nhất bấy nhiêu phần trăm chỗ lá là lá xanh
-    luot_moi_bac_qua: 2,       // mấy lượt kể (lượt nào cũng tính) thì một quả lớn thêm một bậc
+    luot_moi_bac_qua: 50,      // mấy lượt kể (lượt nào cũng tính) thì nở một hoa hoặc một hoa/quả lớn thêm một bậc
     tran_qua_chin: 4,          // đủ bấy nhiêu quả chín thì tự thu hoạch
     hai_moi_ngay: 1,           // mỗi ngày hái tối đa mấy lần, để mốc không trôi quá nhanh khi đông người
     luot_moi_thiet_bi_ngay: 3, // mỗi thiết bị tính tối đa mấy lượt một ngày
@@ -46,18 +47,24 @@ var LuatCay = (function () {
   function moi(ngay) {
     var la = [], qua = [], i;
     for (i = 0; i < SO_LA; i++) la.push(i < 120 && ((Math.floor(i / CANH) * 5 + i * 7) % 10) < 7 ? 3 : 0);
-    for (i = 0; i < SO_QUA; i++) qua.push([0, 1, 2, 0, 3, 1][(i * 5 + Math.floor(i / 12)) % 6]);
-    return { la: la.join(''), qua: qua.join(''), tot: 0, xau: 0, hai: 0, moc: 0, ngay: ngay, vang: {}, haiNgay: 0, tui: {}, so: 0 };
+    for (i = 0; i < SO_QUA; i++) qua.push([0, 1, 2, 5, 3, 1][(i * 5 + Math.floor(i / 12)) % 6]);
+    return { la: la.join(''), qua: qua.join(''), tot: 0, xau: 0, hai: 0, moc: 0, ngay: ngay, vang: {}, haiNgay: 0, tui: {}, so: 0, hoa: 1 };
   }
 
   // Cây lưu từ bản đầu còn lá khô, quả hư: đổi sang luật mới. Trả về false nếu không đọc được.
   function doiCu(s, ngay) {
-    if (!s || !/^[0-5]{168}$/.test(s.la) || !/^[0-49]{24}$/.test(s.qua)) return false;
+    if (!s || !/^[0-5]{168}$/.test(s.la) || !/^[0-59]{24}$/.test(s.qua)) return false;
     if (s.vang) return true;
     s.la = s.la.replace(/1/g, '2'); s.qua = s.qua.replace(/9/g, '0'); s.vang = {}; s.haiNgay = 0; s.ngay = ngay;
     s.la.split('').forEach(function (x, i) { if (x === '2') s.vang[i] = soNgay(ngay); });
     delete s.rung; delete s.hu; delete s.thang;
     return true;
+  }
+
+  // Cây lưu từ trước khi có bậc hoa: cho vài chỗ trống nở hoa, chỉ một lần
+  function noHoa(s) {
+    if (s.hoa) return;
+    var n = 0; s.qua = s.qua.replace(/0/g, function () { return n++ < 4 ? '5' : '0'; }); s.hoa = 1;
   }
 
   // Sang ngày mới: lá vàng đã giữ đủ ngày thì xanh lại. Trả về true nếu có sang ngày.
@@ -68,7 +75,7 @@ var LuatCay = (function () {
       if (la[i] !== '2') delete s.vang[i];
       else if (nay - s.vang[i] >= c.so_ngay_giu_la_vang) { la[i] = '3'; delete s.vang[i]; }
     });
-    s.la = la.join(''); s.ngay = ngay; s.haiNgay = 0;
+    s.la = la.join(''); s.ngay = ngay; s.haiNgay = 0; noHoa(s);
     return true;
   }
 
@@ -76,7 +83,7 @@ var LuatCay = (function () {
      Trả về danh sách chuyện vừa xảy ra để web diễn lại:
      la (lá đổi màu) · sang (lá đang xanh sáng lên) · giu (lá vàng có sẵn được cây giữ) · qua · hai · moc */
   function gop(s, loai, c, rnd) {
-    c = cauHinh(c); rnd = rnd || Math.random;
+    c = cauHinh(c); rnd = rnd || Math.random; noHoa(s);
     var la = s.la.split('').map(Number), qua = s.qua.split('').map(Number), ev = [];
     var cho = soCho(cap(s.moc)), n, i;
 
@@ -123,8 +130,8 @@ var LuatCay = (function () {
     if (s.so % c.luot_moi_bac_qua === 0) {
       // hôm nay hái đủ rồi thì quả mới chỉ chín tới ngưỡng, chờ ngày mai
       var day = chin().length >= c.tran_qua_chin;
-      i = tim('b', SO_QUA, function (k) { return qua[k] < (day ? 3 : 4); });
-      if (i >= 0) { ev.push({ t: 'qua', i: i, tu: qua[i], den: qua[i] + 1 }); qua[i]++; }
+      i = tim('b', SO_QUA, function (k) { return qua[k] !== 4 && !(day && qua[k] === 3); });
+      if (i >= 0) { ev.push({ t: 'qua', i: i, tu: qua[i], den: LON[qua[i]] }); qua[i] = LON[qua[i]]; }
     }
     var ds = chin();
     if (ds.length >= c.tran_qua_chin && duHai()) {

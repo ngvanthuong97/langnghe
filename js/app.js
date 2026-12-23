@@ -110,7 +110,7 @@
     var n = { them: 0, sang: 0 }, qua = '', hai = 0, moc = 0, p = [];
     ev.forEach(function (e) {
       if (e.t === 'sang') n.sang++; if (e.t === 'la' && e.den !== 2) n.them++;
-      if (e.t === 'qua') qua = e.den === 4 ? 'một quả vừa chín đỏ' : e.den === 1 ? 'một quả non vừa ra' : 'một quả lớn thêm'; if (e.t === 'hai') hai = e.ds.length; if (e.t === 'moc') moc = e.moc;
+      if (e.t === 'qua') qua = e.den === 4 ? 'một quả vừa chín đỏ' : e.den === 5 ? 'một bông hoa vừa nở' : e.den === 1 ? 'một bông hoa vừa kết quả non' : 'một quả lớn thêm'; if (e.t === 'hai') hai = e.ds.length; if (e.t === 'moc') moc = e.moc;
     });
     if (n.them) p.push('thêm ' + n.them + ' chiếc lá'); if (n.sang) p.push(n.sang + ' chiếc lá sáng lên');
     if (qua) p.push(qua); var s = p.join(', '); s = s ? s.charAt(0).toUpperCase() + s.slice(1) + '.' : '';
@@ -199,7 +199,7 @@
     function ngayToi(k) { LuatCay.sangNgay(cay, new Date(Date.parse(cay.ngay + 'T00:00:00Z') + k * 864e5).toISOString().slice(0, 10)); }
     function dien(loai) { if (dangDien) return; dangDien = true; if (loai !== 'tot') Cay.rung(); var ev = LuatCay.gop(cay, loai); Api.caySua(cay); Am.baNot(loai !== 'tot'); Cay.dien(ev, cay, function () { dangDien = false; viet(); }); }
     n('Xem trước ▾', function () { x.classList.toggle('gon'); }); x.className = 'xem gon'; n('1 lượt nhẹ hơn', function () { dien('tot'); }); n('1 lượt còn nặng', function () { dien('xau'); }); n('20 lượt nhẹ hơn', function () { nhieu(20, 'tot'); }); n('20 lượt còn nặng', function () { nhieu(20, 'xau'); });
-    n('Diễn thu hoạch', function () { if (dangDien) return; cay.qua = '444300000000000000000000'; cay.haiNgay = 0; cay.so |= 1; var q = cay.qua; for (var i = 0; i < 400; i++) { var t = JSON.parse(JSON.stringify(cay)), ev = LuatCay.gop(t, 'tot'); if (ev.some(function (e) { return e.t === 'hai'; })) { Cay.dat(cay); cay = t; Api.caySua(cay); if (!dangDien) { dangDien = true; Cay.dien(ev, cay, function () { dangDien = false; viet(); }); } return; } } cay.qua = q; luu(); });
+    n('Diễn thu hoạch', function () { if (dangDien) return; cay.qua = '444300000000000000000000'; cay.haiNgay = 0; cay.so |= 1; var q = cay.qua; for (var i = 0; i < 400; i++) { var t = JSON.parse(JSON.stringify(cay)); t.so = LuatCay.MAC_DINH.luot_moi_bac_qua - 1; var ev = LuatCay.gop(t, 'tot'); if (ev.some(function (e) { return e.t === 'hai'; })) { Cay.dat(cay); cay = t; Api.caySua(cay); if (!dangDien) { dangDien = true; Cay.dien(ev, cay, function () { dangDien = false; viet(); }); } return; } } cay.qua = q; luu(); });
     n('Tới mốc kế', function () { if (cay.moc < 6) { var c0 = LuatCay.soCho(LuatCay.cap(cay.moc)); cay.hai = Api.mocs()[cay.moc]; cay.moc++; var c1 = LuatCay.soCho(LuatCay.cap(cay.moc)); cay.la = cay.la.slice(0, c0) + '3'.repeat(c1 - c0) + cay.la.slice(c1); luu(); } });
     n('Ngày / đêm', function () { gio.khoa = true; Cay.datDem(!Cay.laDem()); }); n('Qua 3 ngày', function () { ngayToi(3); luu(); }); n('Cây ban đầu', function () { cay = LuatCay.moi(cay.ngay); luu(); });
   }

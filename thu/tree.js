@@ -168,17 +168,6 @@ var Cay = (function () {
   LOT[3] = LOT[2].concat([[315, 752], [690, 748], [395, 775], [605, 770], [165, 708], [840, 705], [255, 728], [745, 722]]);
   LOT[4] = LOT[3].concat([[105, 760], [210, 795], [300, 815], [700, 800], [440, 790], [565, 785], [130, 805], [890, 730]]);
   function veLot(g, cp) { var r = rng(55); (LOT[cp] || []).forEach(function (p) { chumLa(g, p[0], p[1], cp === 2 ? 10 : 13, cp === 2 ? 55 : 66, r, CAP[cp].la); }); }
-  // Hoa nở trên chỗ đang có lá, cấp nào cũng có, cấp càng cao càng nhiều (đây mới là hình, chưa phải luật chơi)
-  function veHoa(g) {
-    var cp = cap(), cho = LuatCay.soCho(cp), moi = { 1: 13, 2: 10, 3: 8, 4: 7 }[cp], r = rng(91), i, j, k;
-    for (i = 3; i < cho; i += moi) {
-      if (!s.la[i] || s.la[i] === '0' || daRung[i]) { r(); r(); continue; }
-      var p = P(la[i]), n = 2 + (i % 2);
-      for (j = 0; j < n; j++) { var x = p.x + (r() - .5) * 40, y = p.y + (r() - .5) * 28, R = 7.5 + r() * 3;
-        g.fillStyle = i % 3 ? '#ffd1dc' : '#fff7e2'; for (k = 0; k < 5; k++) { var a = k * 1.2566 + i; g.beginPath(); g.ellipse(x + Math.cos(a) * R * .7, y + Math.sin(a) * R * .7, R * .62, R * .44, a, 0, 7); g.fill(); }
-        g.fillStyle = '#f4ac2c'; g.beginPath(); g.arc(x, y, R * .34, 0, 7); g.fill(); }
-    }
-  }
   function chumLa(g, x, y, n, R, r, to) {
     for (var i = 0; i < n; i++) {
       var a = i * 2.4 + r() * .8, d = Math.sqrt((i + .5) / n) * R, px = x + Math.cos(a) * d, py = y + Math.sin(a) * d * .7, ten = '3' + (i % 3) + (py < y ? 2 : i % 2), c = la_sp[ten], k = (.38 + r() * .1) * to;
@@ -307,10 +296,18 @@ var Cay = (function () {
     var c = la_sp[st + '' + l.kieu + l.sac];
     g.save(); g.translate(p.x + gio * 2.2, p.y); g.rotate(a); g.scale(k, k); g.drawImage(l.sau ? toi(c, st + '' + l.kieu + l.sac) : c, -c.width / 2, -c.height / 2); g.restore();
   }
+  function veCumHoa(g, x, y, k) {
+    var j, m, o = [[0, -4, 12], [-17, 8, 9.5], [15, 11, 9]];
+    for (j = 0; j < 3; j++) { var X = x + o[j][0] * k, Y = y + o[j][1] * k, R = o[j][2] * k;
+      g.fillStyle = j === 1 ? '#fff7e2' : '#ffc4d4'; g.strokeStyle = 'rgba(150,60,90,.45)'; g.lineWidth = 1;
+      for (m = 0; m < 5; m++) { var a = m * 1.2566 + j; g.beginPath(); g.ellipse(X + Math.cos(a) * R * .7, Y + Math.sin(a) * R * .7, R * .62, R * .46, a, 0, 7); g.fill(); g.stroke(); }
+      g.fillStyle = '#f4ac2c'; g.beginPath(); g.arc(X, Y, R * .36, 0, 7); g.fill(); }
+  }
   function veQua(g, i, t) {
     var st = s.qua[i]; if (st === '0') return;
     var q = quaCho[i], p = P(q), a = Math.sin(t * 1.1 + q.pha) * .06, k = 1;
     for (var z = 0; z < hieu.length; z++) if (hieu[z].i === i && hieu[z].loai === 'qua') k = 1 + Math.sin(Math.min(1, hieu[z].t / .8) * Math.PI) * .4;
+    if (st === '5') { veCumHoa(g, p.x + a * 30, p.y - 8, k); return; }
     g.strokeStyle = '#5a4028'; g.lineWidth = 2; g.beginPath(); g.moveTo(p.x, p.y - 44); g.lineTo(p.x, p.y - 26); g.stroke();
     g.save(); g.translate(p.x, p.y - 30); g.rotate(a); g.scale(k, k); g.drawImage(qua_sp[st], -40, -10, 80, 80); g.restore();
   }
@@ -322,7 +319,6 @@ var Cay = (function () {
     for (i = 0; i < cho; i++) if (la[i].sau) veLa(g, i, t);
     if (mocHien >= 1) veDen(g, t);
     for (i = 0; i < cho; i++) if (!la[i].sau) veLa(g, i, t);
-    veHoa(g);
     for (i = 0; i < 24; i++) veQua(g, i, t);
     if (mocHien >= 3) veXichDu(g, t);
     if (mocHien >= 5) veSuoi(g, t);

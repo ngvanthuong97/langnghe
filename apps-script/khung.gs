@@ -17,7 +17,7 @@ var TAB = {
 };
 var Y_NGHIA = {
   la_moi_luot_tot: 'Mỗi lượt nhẹ hơn chạm mấy lá', la_vang_moi_luot_nang: 'Mỗi lượt còn nặng, cây giữ giùm mấy lá vàng', so_ngay_giu_la_vang: 'Lá vàng tự xanh lại sau mấy ngày', phan_tram_la_xanh: 'Luôn có ít nhất bấy nhiêu phần trăm chỗ lá là lá xanh',
-  luot_moi_bac_qua: 'Mấy lượt kể thì một quả lớn thêm một bậc (lượt nào cũng tính)', tran_qua_chin: 'Đủ bấy nhiêu quả chín thì tự thu hoạch (tối đa 24)', hai_moi_ngay: 'Mỗi ngày hái tối đa mấy lần',
+  luot_moi_bac_qua: 'Mấy lượt kể thì thêm một bậc: nở hoa, kết quả, quả lớn (lượt nào cũng tính)', tran_qua_chin: 'Đủ bấy nhiêu quả chín thì tự thu hoạch (tối đa 24)', hai_moi_ngay: 'Mỗi ngày hái tối đa mấy lần',
   luot_moi_thiet_bi_ngay: 'Mỗi máy được tính tối đa mấy lượt một ngày', luot_toi_da_moi_phut: 'Quá số này trong một phút thì cây đứng yên, chống phá',
   moc_1: 'Quả đã hái để có đèn đom đóm', moc_2: 'Quả đã hái để cây lên cấp 2', moc_3: 'Quả đã hái để có xích đu và bàn trà nấm', moc_4: 'Quả đã hái để cây lên cấp 3', moc_5: 'Quả đã hái để có Suối Gương và cây cầu', moc_6: 'Quả đã hái để thành cây cổ thụ'
 };
