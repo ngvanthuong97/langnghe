@@ -16,25 +16,26 @@ var Cach = (function () {
 
   /* ---------- Thở: hít, hít thêm một nhịp, thở ra dài ---------- */
   function vongTho(hop, soVong, hinh, xong) {
-    var khung = el('div', 'tho'), v = el('div', 'tho-vong'), im = hinh ? img(hinh, 'tho-hinh') : null, chu = el('p', 'tho-chu', 'Ngồi thoải mái nhé'), dem = el('p', 'nho', ''); chu.setAttribute('aria-live', 'polite');
-    v.appendChild(el('i')); v.appendChild(el('i')); if (im) v.appendChild(im); khung.append(v, chu, dem); hop.appendChild(khung);
+    var khung = el('div', 'tho'), v = el('div', 'tho-vong'), im = hinh ? el('div', 'tho-hinh') : null, chu = el('p', 'tho-chu', 'Ngồi thoải mái nhé'), dem = el('p', 'nho', ''); chu.setAttribute('aria-live', 'polite');
+    v.appendChild(el('i')); v.appendChild(el('i')); if (im) { im.append(img(hinh + '-vao', 'vao', 'Wisp đang cùng thở'), img(hinh + '-ra', 'ra')); v.appendChild(im); } khung.append(v, chu, dem); hop.appendChild(khung);
     var h = [], song = true, n = 0;
     function doi(f, s) { h.push(setTimeout(function () { if (song) f(); }, s * 1000)); }
+    function ra(co) { if (im) im.classList.toggle('dang-ra', co); }
     function phong(k, s) { v.style.transition = 'transform ' + s + 's cubic-bezier(.4,0,.4,1)'; v.style.transform = 'scale(' + k + ')'; }
     function vong() {
       if (n >= soVong) { chu.textContent = 'Xong rồi, giỏi lắm'; dem.textContent = ''; Am.het(); return doi(xong, 1.8); }
       n++; dem.textContent = 'Nhịp ' + n + ' trên ' + soVong;
-      chu.textContent = 'Hít vào bằng mũi'; phong(1.34, 3); Am.tho(true, 3);
+      chu.textContent = 'Hít vào bằng mũi'; ra(false); phong(1.34, 3); Am.tho(true, 3);
       doi(function () { chu.textContent = 'Hít thêm một chút'; phong(1.52, 1); Am.tho(true, 1); }, 3);
-      doi(function () { chu.textContent = 'Thở ra thật dài'; phong(.86, 6); Am.tho(false, 6); }, 4.2);
+      doi(function () { chu.textContent = 'Thở ra thật dài'; ra(true); phong(.86, 6); Am.tho(false, 6); }, 4.2);
       doi(vong, 10.8);
     }
     phong(.86, .1); doi(vong, 2);
     return function () { song = false; h.forEach(clearTimeout); khung.remove(); };
   }
   function tho(hop, xong) {
-    var don = null, chon = el('div', 'giua'); chon.append(img('wisp-ngu', 'hinh-lon', 'Wisp cuộn tròn'), el('p', 'loi-dan', 'Bạn muốn thở cùng Wisp bao lâu?'), el('p', 'nho', 'Thấy chóng mặt thì cứ mở mắt và thở bình thường nhé.'));
-    var d = el('div', 'hang'); [[1, 6], [2, 11], [3, 17]].forEach(function (p) { d.appendChild(nut(p[0] + ' phút', function () { Am.mo(); chon.remove(); don = vongTho(hop, p[1], 'wisp-ngu', xong); }, p[0] !== 1)); }); chon.appendChild(d); hop.appendChild(chon);
+    var don = null, chon = el('div', 'giua'); chon.append(img('wisp-tho-vao', 'hinh-lon', 'Wisp ngồi thở'), el('p', 'loi-dan', 'Bạn muốn thở cùng Wisp bao lâu?'), el('p', 'nho', 'Thấy chóng mặt thì cứ mở mắt và thở bình thường nhé.'));
+    var d = el('div', 'hang'); [[1, 6], [2, 11], [3, 17]].forEach(function (p) { d.appendChild(nut(p[0] + ' phút', function () { Am.mo(); chon.remove(); don = vongTho(hop, p[1], 'wisp-tho', xong); }, p[0] !== 1)); }); chon.appendChild(d); hop.appendChild(chon);
     return function () { don && don(); };
   }
 

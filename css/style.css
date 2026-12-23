@@ -81,7 +81,7 @@ h1,h2,p{margin:0}
 .tho-vong{position:relative;width:min(230px,52vw);aspect-ratio:1;display:grid;place-items:center;margin-bottom:min(92px,11vh)}
 .tho-vong i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(243,213,138,.42),rgba(150,196,120,.3) 62%,rgba(150,196,120,.1))}
 .tho-vong i+i{inset:-13%;background:none;border:2px solid rgba(243,213,138,.4)}
-.tho-hinh{position:relative;width:58%}
+.tho-hinh{position:relative;width:66%}.tho-hinh img{display:block;width:100%;transition:opacity 1s}.tho-hinh .ra{position:absolute;inset:0;height:100%;object-fit:contain;opacity:0}.tho-hinh.dang-ra .ra{opacity:1}.tho-hinh.dang-ra .vao{opacity:0}
 .tho-chu{font:600 27px/1.3 var(--ch)}
 .tho-tren{position:absolute;inset:0 0 22%}
 .tho-tren .tho-vong{width:min(170px,40vw);margin-bottom:60px}
