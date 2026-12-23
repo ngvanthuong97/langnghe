@@ -2,7 +2,7 @@
 window.LANGNGHE = {
   // URL Web App của Google Apps Script (xem apps-script/HUONG-DAN.md), dạng https://script.google.com/macros/s/.../exec
   // Để trống thì cây chỉ sống trên máy của từng người, chưa phải cây chung.
-  APPS_SCRIPT_URL: '',
+  APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbxJJ7hvCiykgUi52IQEEweso7CDzbFIWO78GsYdPdWckrdDeU8AIC7PZ53N4vUwN5hH/exec',
 
   // Dòng chữ nhỏ ở góc ảnh chia sẻ và đường dẫn khi bấm Chia sẻ
   SITE_LABEL: 'ngvanthuong97.github.io/langnghe',
