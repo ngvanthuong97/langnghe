@@ -77,16 +77,18 @@ var Cay = (function () {
     5: [['#b4d86f', '#68a347'], ['#a7d169', '#5c9a45'], ['#c0de7c', '#74ab4c']]
   };
   function motLa(g, L, mau, cong) {
-    var w = L * .29;
-    g.beginPath(); g.moveTo(0, 0);
-    g.bezierCurveTo(L * .22, -w * 1.25, L * .68, -w * 1.1, L, cong);
-    g.bezierCurveTo(L * .7, w * .95, L * .25, w * 1.2, 0, 0);
-    var gr = g.createLinearGradient(L * .2, -w, L * .5, w); gr.addColorStop(0, mau[0]); gr.addColorStop(1, mau[1]);
-    g.fillStyle = gr; g.fill();
+    var w = L * .33;
+    function vien() { g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(L * .14, -w * 1.4, L * .7, -w * 1.15, L, cong); g.bezierCurveTo(L * .72, w * 1.05, L * .16, w * 1.3, 0, 0); g.closePath(); }
+    var gr = g.createLinearGradient(L * .15, -w, L * .6, w); gr.addColorStop(0, mau[0]); gr.addColorStop(1, mau[1]);
+    vien(); g.fillStyle = gr; g.fill(); g.shadowColor = 'transparent';
     g.save(); g.clip();
-    g.globalAlpha = .3; g.fillStyle = '#fffbd0'; g.beginPath(); g.ellipse(L * .45, -w * .62, L * .36, w * .34, .05, 0, 7); g.fill();
+    g.fillStyle = 'rgba(16,48,22,.2)'; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(L * .5, -cong * .25, L, cong); g.lineTo(L, w * 1.5); g.lineTo(0, w * 1.5); g.fill();   // nửa dưới gập xuống, tối hơn
+    var bong = g.createRadialGradient(L * .42, -w * .42, 1, L * .42, -w * .42, L * .4); bong.addColorStop(0, 'rgba(255,255,214,.55)'); bong.addColorStop(1, 'rgba(255,255,214,0)'); g.fillStyle = bong; g.fillRect(0, -w * 1.5, L, w * 3);
+    g.strokeStyle = 'rgba(240,252,190,.38)'; g.lineWidth = .9; g.lineCap = 'round';
+    for (var i = 1; i <= 3; i++) { var x = L * (.1 + i * .18); [-1, 1].forEach(function (v) { g.beginPath(); g.moveTo(x, 0); g.quadraticCurveTo(x + L * .09, v * w * .28, x + L * .17, v * w * .7); g.stroke(); }); }
     g.restore();
-    g.globalAlpha = .38; g.strokeStyle = mau[1]; g.lineWidth = 1.5; g.beginPath(); g.moveTo(1, 0); g.quadraticCurveTo(L * .5, -cong * .25, L * .93, cong * .9); g.stroke();
+    vien(); g.globalAlpha = .45; g.strokeStyle = mau[1]; g.lineWidth = 1; g.stroke();
+    g.globalAlpha = .8; g.strokeStyle = 'rgba(235,248,175,.8)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(1, 0); g.quadraticCurveTo(L * .5, -cong * .25, L * .9, cong * .88); g.stroke();
     g.globalAlpha = 1;
   }
   function dungLa() {
@@ -97,7 +99,7 @@ var Cay = (function () {
       // mỗi "lá" trên cây là một nhánh nhỏ, lá mọc so le hai bên cuống
       var bo = st === 4 ? [[4, -.7, 17], [8, .6, 18], [10, 0, 22]] : st === 5 ? [[-14, -.95, 24], [-6, .9, 26], [6, -.75, 29], [14, .7, 28], [20, 0, 31]] :
         [[-34, -1.15, 27], [-27, 1.1, 29], [-14, -1, 34], [-6, .98, 35], [8, -.82, 37], [15, .8, 36], [26, -.5, 34], [30, .1, 36]];
-      g.strokeStyle = '#6b7a3c'; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); g.moveTo(st < 4 ? -46 : -20, 0); g.quadraticCurveTo(0, (kieu - 1) * 5, st < 4 ? 32 : 18, 0); g.stroke();
+      g.strokeStyle = '#7b5638'; g.lineWidth = 3.2; g.lineCap = 'round'; g.beginPath(); g.moveTo(st < 4 ? -46 : -20, 0); g.quadraticCurveTo(0, (kieu - 1) * 5, st < 4 ? 32 : 18, 0); g.stroke();
       bo.forEach(function (b, j) {
         g.save(); g.translate(b[0] + (r() - .5) * 5, (r() - .5) * 4); g.rotate(b[1] + (r() - .5) * .5);
         g.shadowColor = 'rgba(14,34,20,.34)'; g.shadowBlur = 5 * K; g.shadowOffsetY = 2.5 * K;
@@ -117,6 +119,42 @@ var Cay = (function () {
     });
   }
 
+  // Cành con nối từ chỗ có gỗ thật trên ảnh thân tới từng chỗ lá; cành sau bám vào cành trước nên rẽ nhánh như cây thật
+  function go(cp) {
+    var im = hinh['than' + cp], nut = [], x, y; if (!im) return nut;
+    var c = tao(250, 260), g = c.getContext('2d'); g.drawImage(im, 0, 0, 250, 260); var d = g.getImageData(0, 0, 250, 260).data;
+    for (y = 2; y < 200; y += 3) for (x = 2; x < 248; x += 3) if (d[(y * 250 + x) * 4 + 3] > 230) nut.push({ x: x * 4, y: y * 4, cha: null, t: 0 });
+    return nut;
+  }
+  function veCanhCon(g, cp, noi) {
+    var nut = go(cp), cho = LuatCay.soCho(cp), dich = [], nhanh = [], i;
+    la.forEach(function (l, h) { if (h < cho) dich.push(noi(l)); });
+    if (!nut.length) return;
+    dich.forEach(function (p) { var m = 1e9; nut.forEach(function (n) { m = Math.min(m, Math.hypot(n.x - p.x, n.y - p.y)); }); p.xa = m; });
+    dich.sort(function (a, b) { return a.xa - b.xa; });
+    dich.forEach(function (p) {
+      var tot = null, diem = 1e9;
+      nut.forEach(function (n) { var v = Math.hypot(n.x - p.x, n.y - p.y) + Math.max(0, p.y - n.y) * .8 + (n.cha && n.t > .8 ? 14 : 0); if (v < diem) { diem = v; tot = n; } });
+      var a = tot, mx = (a.x + p.x) / 2 + (a.x - 500) * .04, my = (a.y + p.y) / 2 + Math.min(18, Math.hypot(p.x - a.x, p.y - a.y) * .2), o = { a: a, m: { x: mx, y: my }, b: p, cha: tot.cha, t: tot.t, tai: 1 };
+      nhanh.push(o);
+      for (var k = 1; k <= 8; k++) { var t = k / 8, u = 1 - t; nut.push({ x: u * u * a.x + 2 * u * t * mx + t * t * p.x, y: u * u * a.y + 2 * u * t * my + t * t * p.y, cha: o, t: t }); }
+    });
+    for (i = nhanh.length - 1; i >= 0; i--) if (nhanh[i].cha) nhanh[i].cha.tai += nhanh[i].tai;
+    nhanh.forEach(function (o) { o.r = Math.min(13, 2.2 + 3 * Math.sqrt(o.tai)); if (o.cha) o.r = Math.min(o.r, o.cha.r + (1.8 - o.cha.r) * o.t); });
+    g.lineCap = 'round';
+    [['#4b3220', 1.4, 0], ['#7b5638', 0, 0], ['rgba(190,146,100,.75)', -1, 1]].forEach(function (lop) {
+      g.strokeStyle = lop[0];
+      nhanh.forEach(function (o) {
+        var tr = o.a, k;
+        for (k = 1; k <= 10; k++) {
+          var t = k / 10, u = 1 - t, q = { x: u * u * o.a.x + 2 * u * t * o.m.x + t * t * o.b.x, y: u * u * o.a.y + 2 * u * t * o.m.y + t * t * o.b.y }, R = o.r + (1.8 - o.r) * t;
+          g.lineWidth = lop[2] ? R * .28 : R + lop[1]; var lx = lop[2] ? -R * .2 : 0;
+          g.beginPath(); g.moveTo(tr.x + lx, tr.y + lx); g.lineTo(q.x + lx, q.y + lx); g.stroke(); tr = q;
+        }
+      });
+    });
+  }
+
   /* ---------- thân, cành, rễ: vẽ một lần cho mỗi cấp cây ---------- */
   function veThan(cp) {
     var K = Math.min(2, Math.max(1, S * dpr * 1.15)), c = tao(W * K, 1080 * K), g = c.getContext('2d'), r = rng(9), i, k, th = CAP[cp].than, tn = CAP[cp].tan;
@@ -124,13 +162,7 @@ var Cay = (function () {
     var bong = g.createRadialGradient(500, 1004, 20, 500, 1004, 330); bong.addColorStop(0, 'rgba(12,24,12,.62)'); bong.addColorStop(1, 'rgba(12,24,12,0)');
     g.save(); g.translate(0, 1004 * .84); g.scale(1, .16); g.fillStyle = bong; g.translate(0, 0); g.fillRect(100, 600, 800, 800); g.restore();
     function noi(p) { return { x: NGA.x + (p.x - NGA.x) * tn, y: NGA.y + (p.y - NGA.y) * tn }; }
-    la.forEach(function (l, h) {            // nhánh con tới từng chỗ lá
-      if (h >= LuatCay.soCho(cp)) return;
-      var a = noi({ x: l.gx, y: l.gy }), b = noi(l), mx = (a.x + b.x) / 2 + (b.y - a.y) * .14, my = (a.y + b.y) / 2 - (b.x - a.x) * .1;
-      g.strokeStyle = '#5b3a24'; g.lineCap = 'round'; g.lineWidth = 4.2; g.beginPath(); g.moveTo(a.x, a.y); g.quadraticCurveTo(mx, my, lerp(a.x, b.x, .7), lerp(a.y, b.y, .7)); g.stroke();
-      g.lineWidth = 2.4; g.beginPath(); g.moveTo(a.x, a.y); g.quadraticCurveTo(mx, my, b.x, b.y); g.stroke();
-      g.strokeStyle = 'rgba(185,143,97,.5)'; g.lineWidth = 1; g.beginPath(); g.moveTo(a.x + 1, a.y - 1); g.quadraticCurveTo(mx + 1, my - 1, b.x, b.y); g.stroke();
-    });
+    veCanhCon(g, cp, noi);
     if (hinh['than' + cp]) g.drawImage(hinh['than' + cp], 0, 0, 1000, 1040);
     // rêu và cỏ quanh gốc
     for (i = 0; i < 150; i++) {
@@ -216,13 +248,17 @@ var Cay = (function () {
     var p = P(la[i]); loe(p, '255,214,110', 70, .7);
     hat.push({ roi: 1, x: p.x, y: p.y, vy: 0, w: 0, a: la[i].goc, k: la[i].to * .9, hinh: '2' + la[i].kieu + la[i].sac, san: 1028 + Math.random() * 14, nam: 0, mo: 1 });
   }
+  function toi(c, ten) {
+    var k = 'toi' + ten; if (!la_sp[k]) { var d = tao(c.width, c.height), g = d.getContext('2d'); g.drawImage(c, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(12,40,30,.26)'; g.fillRect(0, 0, c.width, c.height); la_sp[k] = d; }
+    return la_sp[k];
+  }
   function veLa(g, i, t) {
     var st = mauLa(i); if (!st) return;
     var l = la[i], p = P(l), gio = Math.sin(t * .9 + p.x * .008) * .5 + Math.sin(t * 1.7 + l.pha) * .5, a = l.goc + gio * (giam ? .01 : .05), k = l.to * (st === 4 ? .8 : 1) * .5, hu = null;
     for (var z = 0; z < hieu.length; z++) if (hieu[z].i === i && hieu[z].loai === 'la') hu = hieu[z];
     if (hu) k *= 1 + Math.sin(Math.min(1, hu.t / .7) * Math.PI) * .35;
     var c = la_sp[st + '' + l.kieu + l.sac];
-    g.save(); g.translate(p.x + gio * 2.2, p.y); g.rotate(a); g.scale(k, k); g.drawImage(c, -c.width / 2, -c.height / 2); g.restore();
+    g.save(); g.translate(p.x + gio * 2.2, p.y); g.rotate(a); g.scale(k, k); g.drawImage(l.sau ? toi(c, st + '' + l.kieu + l.sac) : c, -c.width / 2, -c.height / 2); g.restore();
   }
   function veQua(g, i, t) {
     var st = s.qua[i]; if (st === '0') return;
