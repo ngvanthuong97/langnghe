@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Lắng Nghe · Cây cảm xúc chung của Rừng Thì Thầm</title>
-<meta name="description" content="Một cây đại thụ chung cho mọi người. Kể cho cây nghe bạn đang thấy thế nào, giải toả một chút, rồi góp lại một chiếc lá.">
+<meta name="description" content="Một cây lớn chung cho mọi người. Kể cho cây nghe bạn đang thấy thế nào, thử một cách cho nhẹ lòng, rồi góp lại một chiếc lá.">
 <meta name="theme-color" content="#1f3b2d">
 <meta property="og:title" content="Lắng Nghe · Cây cảm xúc chung">
 <meta property="og:description" content="Kể cho cây nghe bạn đang thấy thế nào, rồi góp lại một chiếc lá.">
@@ -15,12 +15,13 @@
 <link rel="stylesheet" href="css/fonts.css"><link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<canvas id="canh" role="img" aria-label="Cây đại thụ cảm xúc chung"></canvas>
+<canvas id="canh" role="img" aria-label="Cây cảm xúc chung của mọi người"></canvas>
+<div class="cho" id="cho" role="status"><img src="assets/wisp-ngu.webp" alt=""><p>Rừng đang thức dậy…</p></div>
 
 <header class="dau">
   <div class="ten"><img src="assets/logo.png" alt="" width="36" height="36"><div><h1>Lắng Nghe</h1><p id="moc-chu"></p></div></div>
   <div class="dau-nut">
-    <button type="button" id="nut-am" class="tron" aria-label="Tắt tiếng" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z"/><path class="song" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="cam" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
+    <button type="button" id="nut-am" class="tron nut-am" aria-label="Tắt tiếng" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z"/><path class="song" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="cam" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
     <button type="button" id="nut-tin" class="tron" aria-label="Về cây này"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.600v.1"/></svg></button>
   </div>
 </header>

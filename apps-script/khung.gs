@@ -8,21 +8,21 @@ var CACH = ['donCui', 'trong', 'tho', 'nhac', 'thala', 'giacquan', 'loitute', 'g
 var SO_LOI = 18;                                                                               // số câu có sẵn trong js/content.js
 
 var TAB = {
-  LuotCamXuc: ['Thời gian', 'Mã máy (ẩn danh)', 'Cảm xúc', 'Mức 1-5', 'Cách giải toả', 'Sau đó', 'Kết quả', 'Có tính vào cây', 'Mã lượt'],
+  LuotCamXuc: ['Thời gian', 'Mã máy (ẩn danh)', 'Cảm xúc', 'Mức 1-5', 'Cách giải toả', 'Sau đó', 'Nhẹ hơn hay còn nặng', 'Có tính vào cây', 'Mã lượt'],
   TrangThaiCay: ['Tên', 'Giá trị'],
   CauHinh: ['Tên', 'Giá trị', 'Ý nghĩa'],
   KhoNhac: ['Tên bài', 'Tác giả', 'Link file nhạc', 'Giấy phép', 'Link nguồn', 'Dùng cho cảm xúc', 'Bật (x)'],
   LoiTuTe: ['Thời gian', 'Mã máy (ẩn danh)', 'Câu số', 'Mã lượt'],
-  TongKetThang: ['Tháng', 'Lượt tốt', 'Lượt xấu', 'Lá rụng', 'Quả hư', 'Tổng quả đã hái', 'Lá xanh', 'Lá vàng', 'Lá khô']
+  TongKetThang: ['Tháng', 'Lượt kể', 'Nhẹ hơn', 'Còn nặng', 'Tổng quả đã hái', 'Lá xanh', 'Lá vàng']
 };
 var Y_NGHIA = {
-  la_moi_luot_tot: 'Mỗi lượt tốt chạm mấy lá', luot_tot_moi_bac_qua: 'Mấy lượt tốt thì một quả lớn thêm một bậc', la_moi_luot_xau: 'Mỗi lượt xấu mấy lá xuống bậc',
-  luot_xau_moi_qua_hu: 'Mấy lượt xấu thì một quả hư', tran_qua_chin: 'Đủ bấy nhiêu quả chín thì tự thu hoạch (tối đa 24)', la_toi_thieu: 'Cây không bao giờ ít lá hơn mức này',
+  la_moi_luot_tot: 'Mỗi lượt nhẹ hơn chạm mấy lá', la_vang_moi_luot_nang: 'Mỗi lượt còn nặng, cây giữ giùm mấy lá vàng', so_ngay_giu_la_vang: 'Lá vàng tự xanh lại sau mấy ngày', phan_tram_la_xanh: 'Luôn có ít nhất bấy nhiêu phần trăm chỗ lá là lá xanh',
+  luot_moi_bac_qua: 'Mấy lượt kể thì một quả lớn thêm một bậc (lượt nào cũng tính)', tran_qua_chin: 'Đủ bấy nhiêu quả chín thì tự thu hoạch (tối đa 24)', hai_moi_ngay: 'Mỗi ngày hái tối đa mấy lần',
   luot_moi_thiet_bi_ngay: 'Mỗi máy được tính tối đa mấy lượt một ngày', luot_toi_da_moi_phut: 'Quá số này trong một phút thì cây đứng yên, chống phá',
   moc_1: 'Quả đã hái để có đèn đom đóm', moc_2: 'Quả đã hái để cây lên cấp 2', moc_3: 'Quả đã hái để có xích đu và bàn trà nấm', moc_4: 'Quả đã hái để cây lên cấp 3', moc_5: 'Quả đã hái để có Suối Gương và cây cầu', moc_6: 'Quả đã hái để thành cây cổ thụ'
 };
 
-var RONG = { LuotCamXuc: [150, 130, 90, 70, 110, 70, 70, 120, 140], TrangThaiCay: [170, 420], CauHinh: [200, 80, 420], KhoNhac: [180, 150, 260, 110, 220, 150, 70], LoiTuTe: [150, 130, 70, 140], TongKetThang: [80, 80, 80, 80, 80, 120, 80, 80, 80] };
+var RONG = { LuotCamXuc: [150, 130, 90, 70, 110, 70, 160, 120, 140], TrangThaiCay: [170, 420], CauHinh: [200, 80, 420], KhoNhac: [180, 150, 260, 110, 220, 150, 70], LoiTuTe: [150, 130, 70, 140], TongKetThang: [80, 80, 80, 80, 120, 80, 80] };
 
 /* ---------- Chạy một lần để dựng Sheet ---------- */
 function setup() {
@@ -35,7 +35,7 @@ function setup() {
   var ch = ss.getSheetByName('CauHinh');
   if (ch.getLastRow() < 2) { var d = Object.keys(LuatCay.MAC_DINH).map(function (k) { return [k, LuatCay.MAC_DINH[k], Y_NGHIA[k]]; }); ch.getRange(2, 1, d.length, 3).setValues(d); ch.getRange(2, 2, d.length, 1).setBackground('#fff2cc'); }
   docCay_(); CacheService.getScriptCache().removeAll(['cauhinh', 'loi', 'cay']);
-  if (!ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'dauThang'; })) ScriptApp.newTrigger('dauThang').timeBased().everyDays(1).atHour(0).create();
+  if (!ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'dauNgay'; })) ScriptApp.newTrigger('dauNgay').timeBased().everyDays(1).atHour(0).create();
 }
 
 /* ---------- Cổng vào ---------- */
@@ -43,7 +43,7 @@ function doGet(e) {
   if (!e || !e.parameter || !e.parameter.cay) return ContentService.createTextOutput('ok');
   try {
     var c = CacheService.getScriptCache(), nhanh = c.get('cay'), cay = nhanh ? JSON.parse(nhanh) : null;
-    if (!cay || cay.thang !== thang_()) cay = khoa_(function () { return docCay_(); });
+    if (!cay || cay.ngay !== ngay_()) cay = khoa_(function () { return docCay_(); });
     return tra_({ ok: true, cay: gon_(cay), loi: docLoi_(), moc: LuatCay.mocs(LuatCay.cauHinh(docCauHinh_())) });
   } catch (err) { return tra_({ ok: false, loi: 'ban' }); }
 }
@@ -65,12 +65,12 @@ function gopLuot_(d) {
   var tot = CAM_XUC[d.truoc] === 1 || d.sau === 'nhe';
   return khoa_(function () {
     var c = CacheService.getScriptCache(), cu = c.get('id_' + d.id); if (cu) return JSON.parse(cu);      // gửi lại do mạng yếu: trả kết quả cũ
-    var cfg = LuatCay.cauHinh(docCauHinh_()), cay = docCay_(), ngay = Utilities.formatDate(new Date(), MUI_GIO, 'yyyy-MM-dd');
+    var cfg = LuatCay.cauHinh(docCauHinh_()), cay = docCay_(), ngay = ngay_();
     var kSid = 'n_' + ngay + '_' + d.sid, kPhut = 'p_' + Math.floor(Date.now() / 60000), n = demLuot_(c.get(kSid), d.sid, ngay), p = Number(c.get(kPhut) || 0);
     var het = n >= cfg.luot_moi_thiet_bi_ngay, nghen = p >= cfg.luot_toi_da_moi_phut, tinh = !het && !nghen, ev = [];
     c.put(kPhut, String(p + 1), 120);
     if (tinh) { ev = LuatCay.gop(cay, tot ? 'tot' : 'xau', cfg); ghiCay_(cay); c.put(kSid, String(n + 1), 21600); }
-    if (!nghen) sheet_('LuotCamXuc').appendRow([new Date(), "'" + d.sid, d.truoc, muc, d.cach, d.sau, tot ? 'tốt' : 'xấu', tinh ? 'x' : '', "'" + d.id]);
+    if (!nghen) sheet_('LuotCamXuc').appendRow([new Date(), "'" + d.sid, d.truoc, muc, d.cach, d.sau, tot ? 'nhẹ hơn' : 'còn nặng', tinh ? 'x' : '', "'" + d.id]);
     var kq = { ok: true, cay: gon_(cay), ev: ev }; if (!tinh) kq.het = true; if (nghen) kq.nghen = true;
     c.put('id_' + d.id, JSON.stringify(kq), 600);
     return kq;
@@ -99,24 +99,26 @@ function gopLoi_(d) {
 function docCay_() {
   var sh = sheet_('TrangThaiCay'), v = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, 2).getValues() : [], cay = null;
   v.forEach(function (r) { if (r[0] === 'ma_cay') { try { cay = JSON.parse(r[1]); } catch (e) { throw new Error('Tab TrangThaiCay bị sửa sai: ma_cay'); } } });
-  if (!cay) { cay = LuatCay.moi(thang_()); ghiCay_(cay); }
-  if (cay.thang !== thang_()) {
-    var x = LuatCay.dem(cay), t0 = cay.goc || { tot: 0, xau: 0 };
-    sheet_('TongKetThang').appendRow(["'" + cay.thang, cay.tot - t0.tot, cay.xau - t0.xau, cay.rung, cay.hu, cay.hai, x.xanh + x.non, x.vang, x.kho]);
-    LuatCay.sangThang(cay, thang_()); cay.goc = { tot: cay.tot, xau: cay.xau }; ghiCay_(cay);
+  if (!cay) { cay = LuatCay.moi(ngay_()); cay.goc = { tot: 0, xau: 0 }; ghiCay_(cay); }
+  if (cay.ngay !== ngay_()) {
+    if (cay.ngay.slice(0, 7) !== ngay_().slice(0, 7)) {             // sang tháng mới: ghi một dòng tổng kết
+      var x = LuatCay.dem(cay), t0 = cay.goc || { tot: 0, xau: 0 }, a = cay.tot - t0.tot, b = cay.xau - t0.xau;
+      sheet_('TongKetThang').appendRow(["'" + cay.ngay.slice(0, 7), a + b, a, b, cay.hai, x.xanh + x.non, x.vang]); cay.goc = { tot: cay.tot, xau: cay.xau };
+    }
+    LuatCay.sangNgay(cay, ngay_(), docCauHinh_()); ghiCay_(cay);
   }
   return cay;
 }
 function ghiCay_(cay) {
   var s = JSON.stringify(cay), x = LuatCay.dem(cay);
-  sheet_('TrangThaiCay').getRange(2, 1, 9, 2).setValues([['ma_cay', s], ['Lá xanh', x.xanh + x.non], ['Lá vàng', x.vang], ['Lá khô', x.kho], ['Quả chín trên cây', x.chin], ['Tổng quả đã hái', cay.hai], ['Số mốc đã đạt', cay.moc], ['Tổng lượt tốt', cay.tot], ['Tổng lượt xấu', cay.xau]]);
+  sheet_('TrangThaiCay').getRange(2, 1, 8, 2).setValues([['ma_cay', s], ['Lá xanh', x.xanh + x.non], ['Lá vàng', x.vang], ['Quả chín trên cây', x.chin], ['Tổng quả đã hái', cay.hai], ['Số mốc đã đạt', cay.moc], ['Tổng lượt nhẹ hơn', cay.tot], ['Tổng lượt còn nặng', cay.xau]]);
   CacheService.getScriptCache().put('cay', s, 21600);
 }
-function dauThang() { khoa_(function () { docCay_(); }); }          // chạy mỗi đêm, chỉ dọn khi sang tháng mới
+function dauNgay() { khoa_(function () { docCay_(); }); }           // chạy mỗi đêm: lá vàng đủ ngày thì xanh lại, đầu tháng ghi tổng kết
 
 /* ---------- Việc nhỏ ---------- */
-function gon_(cay) { return { la: cay.la, qua: cay.qua, tot: cay.tot, xau: cay.xau, hai: cay.hai, moc: cay.moc, rung: cay.rung, hu: cay.hu, thang: cay.thang, so: cay.so }; }
-function thang_() { return Utilities.formatDate(new Date(), MUI_GIO, 'yyyy-MM'); }
+function gon_(cay) { return { la: cay.la, qua: cay.qua, tot: cay.tot, xau: cay.xau, hai: cay.hai, moc: cay.moc, ngay: cay.ngay, so: cay.so }; }
+function ngay_() { return Utilities.formatDate(new Date(), MUI_GIO, 'yyyy-MM-dd'); }
 function sheet_(t) { var id = PropertiesService.getScriptProperties().getProperty('SHEET_ID'), s = (id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActive()).getSheetByName(t); if (!s) throw new Error('Chưa chạy setup: thiếu tab ' + t); return s; }
 function khoa_(f) { var l = LockService.getScriptLock(); l.waitLock(15000); try { var r = f(); SpreadsheetApp.flush(); return r; } finally { l.releaseLock(); } }
 function docCauHinh_() { return dem_('cauhinh', 120, function () { var o = {}, sh = sheet_('CauHinh'); if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 2).getValues().forEach(function (r) { o[r[0]] = r[1]; }); return o; }); }

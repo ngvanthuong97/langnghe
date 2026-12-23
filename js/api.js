@@ -5,11 +5,10 @@ var Api = (function () {
   function doc(k, md) { try { var v = localStorage.getItem('ln_' + k); return v === null ? md : JSON.parse(v); } catch (e) { return md; } }
   function ghi(k, v) { try { localStorage.setItem('ln_' + k, JSON.stringify(v)); } catch (e) {} }
   function ngau(n) { var a = new Uint8Array(n), s = ''; crypto.getRandomValues(a); a.forEach(function (x) { s += (x % 36).toString(36); }); return s; }
-  function thang() { return new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }).slice(0, 7); }
   function ngay() { return new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }); }
   var sid = doc('sid', null); if (!sid) { sid = ngau(10); ghi('sid', sid); }
 
-  function hopLe(s) { return s && /^[0-5]{168}$/.test(s.la) && /^[0-49]{24}$/.test(s.qua); }
+  function hopLe(s) { return s && /^[02-5]{168}$/.test(s.la) && /^[0-4]{24}$/.test(s.qua); }
   function goi(opt, giay) {
     var ac = new AbortController(), h = setTimeout(function () { ac.abort(); }, (giay || 15) * 1000);
     opt = opt || {}; opt.signal = ac.signal; opt.redirect = 'follow';
@@ -17,8 +16,8 @@ var Api = (function () {
       .then(function (j) { if (!j || !j.ok) throw new Error((j && j.loi) || 'loi'); return j; }).finally(function () { clearTimeout(h); });
   }
   function rieng() {                        // cây trên máy này, dùng khi chưa nối Sheet
-    var s = doc('cay_rieng', null); if (!hopLe(s)) s = LuatCay.moi(thang());
-    LuatCay.sangThang(s, thang()); return s;
+    var s = doc('cay_rieng', null); if (!LuatCay.doiCu(s, ngay())) s = LuatCay.moi(ngay());
+    LuatCay.sangNgay(s, ngay()); return s;
   }
   function daGop() { var d = doc('dem', {}); return d.ngay === ngay() ? d.n : 0; }
 
@@ -31,7 +30,7 @@ var Api = (function () {
     layCay: function () {
       if (!URL_) return Promise.resolve({ cay: rieng(), loi: doc('loi_rieng', []) });
       return goi().then(function (j) { if (!hopLe(j.cay)) throw new Error('hong'); ghi('cay', j.cay); ghi('loi', j.loi || []); if (j.moc) ghi('moc', j.moc); return j; })
-        .catch(function () { var c = doc('cay', null); return { cay: hopLe(c) ? c : LuatCay.moi(thang()), loi: doc('loi', []), cu: true }; });
+        .catch(function () { var c = doc('cay', null); return { cay: hopLe(c) ? c : LuatCay.moi(ngay()), loi: doc('loi', []), cu: true }; });
     },
     mocs: function () { var m = URL_ ? doc('moc', null) : null; return m && m.length === 6 ? m : LuatCay.mocs(LuatCay.MAC_DINH); },
 

@@ -1,6 +1,6 @@
 /* Lắng Nghe · âm thanh. Toàn bộ nhạc và tiếng động được tạo bằng Web Audio, không dùng file của ai nên không vướng bản quyền. */
 var Am = (function () {
-  var ac = null, chinh, vang, nhacBus, bat = true, dang = null;
+  var ac = null, chinh, vang, nhacBus, bat = true, nho = false, dang = null;
   function mo() {
     if (ac) { if (ac.state !== 'running') ac.resume(); return ac; }
     var A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
@@ -9,7 +9,7 @@ var Am = (function () {
     var n = ac.sampleRate * 3.2, ir = ac.createBuffer(2, n, ac.sampleRate);
     for (var c = 0; c < 2; c++) { var d = ir.getChannelData(c), t = 0; for (var i = 0; i < n; i++) { t = t * .6 + (Math.random() * 2 - 1) * .4; d[i] = t * Math.pow(1 - i / n, 2.6); } }
     vang = ac.createConvolver(); vang.buffer = ir; var g = ac.createGain(); g.gain.value = .9; vang.connect(g); g.connect(chinh);
-    nhacBus = ac.createGain(); nhacBus.gain.value = 1; nhacBus.connect(chinh);
+    nhacBus = ac.createGain(); nhacBus.gain.value = nho ? .45 : 1; nhacBus.connect(chinh);
     return ac;
   }
   function not(f, t, dai, to, kieu, ra, am) {   // một nốt gảy mềm
@@ -35,17 +35,18 @@ var Am = (function () {
 
   // Đô, Mi, Son và Mi, Rê, Đô: giai điệu 3 nốt của Rừng Thì Thầm
   var N = { C3: 130.8, E3: 164.8, F3: 174.6, G3: 196, A3: 220, C4: 261.6, D4: 293.7, E4: 329.6, G4: 392, A4: 440, C5: 523.3, D5: 587.3, E5: 659.3, G5: 784 };
+  // can: chỉnh để bốn bài cùng to khoảng -20 LUFS (đo 3 phút mỗi bài)
   var BAI = {
     rung: { ten: 'Rừng sớm', mota: 'Chim hót và ba nốt của rừng', nen: [['lowpass', 420, .05]], ho: ['C3', 'A3', 'F3', 'G3'], cau: [['C4', 'E4', 'G4'], ['E4', 'D4', 'C4'], ['G4', 'A4', 'E4'], ['D4', 'E4', 'C4']], nhip: 1.15, phu: chim, dayPhu: 5 },
-    mua: { ten: 'Mưa trên mái lá', mota: 'Mưa đều, đàn thưa', nen: [['highpass', 2600, .02], ['bandpass', 900, .055]], ho: ['A3', 'F3', 'C3', 'G3'], cau: [['E4', 'D4', 'C4'], ['C4', 'E4', 'G4'], ['A4', 'G4', 'E4']], nhip: 1.7, phu: null },
+    mua: { can: .86, ten: 'Mưa trên mái lá', mota: 'Mưa đều, đàn thưa', nen: [['highpass', 2600, .02], ['bandpass', 900, .055]], ho: ['A3', 'F3', 'C3', 'G3'], cau: [['E4', 'D4', 'C4'], ['C4', 'E4', 'G4'], ['A4', 'G4', 'E4']], nhip: 1.7, phu: null },
     dem: { ten: 'Đêm đom đóm', mota: 'Dế kêu và hộp nhạc nhỏ', nen: [['lowpass', 260, .06]], ho: ['C3', 'F3', 'A3', 'G3'], cau: [['E5', 'D5', 'C5'], ['C5', 'E5', 'G5'], ['G4', 'C5', 'D5']], nhip: 1.35, phu: de, dayPhu: 1.1 },
-    suoi: { ten: 'Suối Gương', mota: 'Nước chảy chậm qua đá', nen: [['bandpass', 520, .07], ['bandpass', 1500, .022]], ho: ['F3', 'C3', 'G3', 'A3'], cau: [['G4', 'E4', 'C4'], ['C4', 'D4', 'E4']], nhip: 2.1, phu: null, gon: 1 }
+    suoi: { can: 1.11, ten: 'Suối Gương', mota: 'Nước chảy chậm qua đá', nen: [['bandpass', 520, .07], ['bandpass', 1500, .022]], ho: ['F3', 'C3', 'G3', 'A3'], cau: [['G4', 'E4', 'C4'], ['C4', 'D4', 'E4']], nhip: 2.1, phu: null, gon: 1 }
   };
   function dungNhac(nhanh) {
     if (!dang) return; var d = dang, t = ac.currentTime, g = d.g; dang = null; clearInterval(d.h); g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + (nhanh ? .4 : 1.6)); setTimeout(function () { d.n.forEach(function (x) { try { x.s.stop(); } catch (e) {} }); g.disconnect(); }, 2200);
   }
   function choiNhac(id, to) {
-    if (!mo()) return; dungNhac(true); var b = BAI[id], g = ac.createGain(), t0 = ac.currentTime; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(to || 1, t0 + 2.5); g.connect(nhacBus);
+    if (!mo()) return; dungNhac(true); var b = BAI[id], g = ac.createGain(), t0 = ac.currentTime; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime((to || 1) * (b.can || 1), t0 + 2.5); g.connect(nhacBus);
     var ns = b.nen.map(function (x) { return nhieu(g, x[0], x[1], .7, x[2]); }), sau = t0 + .8, ho = 0, cau = 0, phu = t0 + 2;
     if (b.gon) ns.forEach(function (n, i) { var l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = .23 + i * .31; lg.gain.value = n.f.frequency.value * .35; l.connect(lg); lg.connect(n.f.frequency); l.start(); ns.push({ s: l }); });
     function len() {
@@ -63,11 +64,15 @@ var Am = (function () {
   return {
     BAI: BAI, mo: mo, choiNhac: choiNhac, dungNhac: function (n) { if (ac) dungNhac(n); }, dangChoi: function () { return dang && dang.id; },
     bat: function (v) { if (v === undefined) return bat; bat = v; if (ac) chinh.gain.linearRampToValueAtTime(v ? .9 : 0, ac.currentTime + .2); },
+    nhacNho: function (v) { if (v === undefined) return nho; nho = v; if (ac) nhacBus.gain.linearRampToValueAtTime(v ? .45 : 1, ac.currentTime + .3); },
     bo: function (manh) { if (!mo()) return; var t = ac.currentTime; tiengNgan(1100 + Math.random() * 500, .09, .55 * manh); not(105 + Math.random() * 20, t, .16, .55 * manh, 'triangle', null, 500); },
     nut: function () { if (!mo()) return; tiengNgan(2300, .16, .4); tiengNgan(700, .22, .5); },
     trong: function (i, to) { if (!mo()) return; var f = [98, 130.8, 164.8, 196][i], t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(f * 1.7, t); o.frequency.exponentialRampToValueAtTime(f, t + .07); g.gain.setValueAtTime(.7 * (to || 1), t); g.gain.exponentialRampToValueAtTime(.0001, t + .55); o.connect(g); g.connect(chinh); g.connect(vang); o.start(t); o.stop(t + .6); tiengNgan(500, .04, .2); },
     dinh: function (i) { if (!mo()) return; not([N.C5, N.D5, N.E5, N.G5, N.A4 * 2][(i || 0) % 5], ac.currentTime, 1.6, .1); },
     baNot: function (buon) { if (!mo()) return; var t = ac.currentTime; (buon ? ['E4', 'D4', 'C4'] : ['C5', 'E5', 'G5']).forEach(function (n, i) { not(N[n], t + i * .3, 2.4, .11); }); },
+    moc: function () { if (!mo()) return; var t = ac.currentTime + .1; ['C4', 'E4', 'G4', 'C5', 'E5', 'G5'].forEach(function (n, i) { not(N[n], t + i * .17, 3.4, .085); }); },
+    het: function () { if (!mo()) return; not(N.G4, ac.currentTime, 3, .06); not(N.C5, ac.currentTime + .35, 3.4, .06); },
+    giot: function () { if (!mo()) return; var t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(420, t); o.frequency.exponentialRampToValueAtTime(980, t + .09); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .22); o.connect(g); g.connect(chinh); g.connect(vang); o.start(t); o.stop(t + .25); tiengNgan(900, .5, .07); },
     tho: function (len, dai) { if (!mo()) return; var n = nhieu(chinh, 'bandpass', len ? 500 : 900, .8, 0), t = ac.currentTime; n.g.gain.setValueAtTime(0, t); n.g.gain.linearRampToValueAtTime(.05, t + dai * .45); n.g.gain.linearRampToValueAtTime(0, t + dai); n.f.frequency.linearRampToValueAtTime(len ? 1100 : 380, t + dai); n.s.stop(t + dai + .1); },
     lua: function () { if (!mo()) return function () {}; var g = ac.createGain(); g.gain.value = 1; g.connect(chinh); var n = nhieu(g, 'lowpass', 300, .7, .1), h = setInterval(function () { if (Math.random() < .6) tiengNgan(1800 + Math.random() * 2000, .03 + Math.random() * .04, .1 + Math.random() * .12); }, 190); return function () { clearInterval(h); g.gain.linearRampToValueAtTime(0, ac.currentTime + 1); setTimeout(function () { n.s.stop(); }, 1200); }; }
   };
