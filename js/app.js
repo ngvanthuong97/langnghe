@@ -175,7 +175,7 @@
   function doiAm() { Am.bat(!Am.bat()); dispatchEvent(new Event('ln-am')); }
   function nutAm() { var b = $('nut-am').cloneNode(true); b.removeAttribute('id'); b.onclick = doiAm; return b; }
   $('nut-am').onclick = doiAm; addEventListener('ln-am', veAm);
-  function gio(ngayLap) { if (XEM && gio.khoa) return; var h = new Date().getHours() + new Date().getMinutes() / 60; Cay.datDem(h >= 18.25 || h < 5.5, ngayLap); }
+  function gio(ngayLap) { if (XEM && gio.khoa) return; var h = new Date().getHours() + new Date().getMinutes() / 60; Cay.datDem(h >= 18.25 || h < 5.5, ngayLap); Cay.datNgu(h >= 22 || h < 6); }
 
   $('nut-hoi').onclick = hoi; $('nut-tin').onclick = function () { if (cay && !dangDien) tin(); };
   document.querySelector('[data-mo=giup]').onclick = function () { giup(); };

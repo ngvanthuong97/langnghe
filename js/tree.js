@@ -10,14 +10,14 @@ var Cay = (function () {
     // khung 1000x1040, cùng toạ độ với cây
     than1: 'assets/than-1.webp', than2: 'assets/than-2.webp', than3: 'assets/than-3.webp', than4: 'assets/than-4.webp',
     qua1: 'assets/qua-1.webp', qua2: 'assets/qua-2.webp', qua3: 'assets/qua-3.webp', qua4: 'assets/qua-4.webp',
-    den: 'assets/do-den.webp', du: 'assets/do-du.webp', ban: 'assets/do-ban.webp', cau: 'assets/do-cau.webp', gio0: 'assets/do-gio-rong.webp', gio1: 'assets/do-gio-day.webp'
+    den: 'assets/do-den.webp', du: 'assets/do-du.webp', ban: 'assets/do-ban.webp', cau: 'assets/do-cau.webp', gio1: 'assets/do-gio-day.webp'
   };
 
   var cv, cx, dpr = 1, vw = 0, vh = 0, S = 1, OX = 0, OY = 0, day = 0;
   var hinh = {}, s = null, dem = 0, demDich = 0, giam = false, chay = false, truoc = 0, T = 0, bongCanh = null, capCu = 0;
   var hat = [], dom = [], hieu = [], sang = [], ngheAn = 0, thoai = null;
   var la = [], quaCho = [], CANHs = [], la_sp = {}, qua_sp = {};
-  var mocHien = 0;
+  var mocHien = 0, ngu = false;            // giờ Wisp ngủ, tách khỏi lúc trời tối
 
   function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function lerp(a, b, t) { return a + (b - a) * t; }
@@ -177,7 +177,7 @@ var Cay = (function () {
   }
   var GIO = { x: 372, y: 1040 };
   function veGio(g) {
-    var a = hinh[s.hai > 0 ? 'gio1' : 'gio0']; bong(g, GIO.x, GIO.y, 62, 11);
+    var a = hinh.gio1; bong(g, GIO.x, GIO.y, 62, 11);
     if (a) g.drawImage(a, GIO.x - 52, GIO.y - 96, 104, 98);
   }
 
@@ -194,16 +194,22 @@ var Cay = (function () {
     bong(g, x, y, w * .62, h * .06 + 4);
     g.save(); g.translate(x, y); g.scale(lat ? -1 : 1, tho); g.drawImage(a, -w / 2, -h, w, h); g.restore();
   }
-  /* Lá vàng trên hình là sẵn có, ở những chỗ cố định. Ai góp điều nặng thì một lá rụng xuống gốc rồi tan,
+  /* Lá vàng trên hình là sẵn có, chỉ vài lá ở những chỗ cố định. Ai góp điều nặng thì một lá rụng xuống gốc rồi tan,
      cây không vàng thêm (nên lá "vàng" trong dữ liệu vẫn vẽ màu xanh). */
-  var daRung = {};
-  function choVang(i) { return (i * 37 + 11) % 101 < 14; }
+  var SO_LA_VANG = 6, daRung = {};
+  function choVang(i) {                     // trong những chỗ đang có lá, lấy vài chỗ theo một thứ tự xáo cố định
+    function hang(k) { return (k * 67 + 29) % 173; }
+    if (s.la[i] === '0') return false;
+    var truoc = 0, k, cho = LuatCay.soCho(cap()); for (k = 0; k < cho; k++) if (s.la[k] !== '0' && hang(k) < hang(i)) truoc++;
+    return truoc < SO_LA_VANG;
+  }
   function mauLa(i) { var st = +s.la[i]; if (!st || daRung[i]) return 0; return choVang(i) ? 2 : st === 2 ? 3 : st; }
   function demLa() { var d = { xanh: 0, vang: 0 }, cho = LuatCay.soCho(cap()), i, m; for (i = 0; i < cho; i++) { m = mauLa(i); if (m === 2) d.vang++; else if (m) d.xanh++; } return d; }
   function rung() {
     if (!s) return;
-    var cho = LuatCay.soCho(cap()), ds = [], i; for (i = 0; i < cho; i++) if (mauLa(i) === 2) ds.push(i);
-    if (!ds.length) { daRung = {}; return; }
+    var cho = LuatCay.soCho(cap()), ds = [], i; function tim() { for (i = 0; i < cho; i++) if (mauLa(i) === 2) ds.push(i); }
+    tim(); if (!ds.length) { daRung = {}; tim(); }    // rụng hết thì vài lá vàng có lại, lúc nào cũng còn lá để rụng
+    if (!ds.length) return;
     ds.sort(function (a, b) { return P(la[a]).y - P(la[b]).y; });           // chọn lá ở lưng chừng tán cho dễ thấy
     i = ds[Math.floor(ds.length * (.3 + Math.random() * .4))]; daRung[i] = 1;
     if (giam) { if (!chay) ve(); return; }
@@ -238,7 +244,7 @@ var Cay = (function () {
     var an = thoai || {};
     nhanVat(g, ngheAn > 0 ? 'tiboNghe' : (an.tibo || 'tibo'), 268, 1050, ngheAn > 0 ? 178 : 214, false, t, 0);
     veGio(g);
-    nhanVat(g, an.wisp || (dem > .6 ? 'wispNgu' : 'wisp'), 712, 1046, dem > .6 && !an.wisp ? 108 : 138, false, t, 2);
+    nhanVat(g, an.wisp || (ngu ? 'wispNgu' : 'wisp'), 712, 1046, ngu && !an.wisp ? 108 : 138, false, t, 2);
   }
   function anhSang(g, w, h, t) {
     if (dem > .01) { g.globalCompositeOperation = 'multiply'; g.fillStyle = 'rgba(' + Math.round(lerp(255, 104, dem)) + ',' + Math.round(lerp(255, 122, dem)) + ',' + Math.round(lerp(255, 178, dem)) + ',1)'; g.fillRect(0, 0, w, h); }
@@ -366,6 +372,7 @@ var Cay = (function () {
   return {
     khoiDong: khoiDong, dat: dat, dien: dien, toa: toa, rung: rung, demLa: demLa, tiep: tiep, dung: dung, chup: chup, hinh: hinh,
     viTri: function (loai, i) { return toMan(P(loai === 'qua' ? quaCho[i] : la[i])); },
+    datNgu: function (v) { ngu = !!v; if (!chay && s) ve(); },
     datDem: function (v, ngay) { demDich = v ? 1 : 0; if (ngay) dem = demDich; }, laDem: function () { return demDich > .5; },
     lang: function (g) { ngheAn = g; }
   };
