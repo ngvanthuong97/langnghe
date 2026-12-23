@@ -154,13 +154,27 @@ var Cach = (function () {
     function nua(z) { return lerp(b.w * .6, b.w * .035, Math.pow(z, .6)); }
     var gon = [], da = [], co = [], lap = [], vong = [], i;
     for (i = 0; i < 230; i++) gon.push({ z: r(), x: r() * 2 - 1, d: .05 + r() * .13, p: r() * 6.28, s: r() < .7 });
-    for (i = 0; i < 46; i++) da.push({ z: Math.pow(r(), 1.2) * .93, b: i % 2 ? 1 : -1, lech: r() * .16 - .02, to: .5 + r(), mau: (r() * 3) | 0 });
+    for (i = 0; i < 40; i++) da.push({ z: Math.pow(r(), 1.2) * .93, b: i % 2 ? 1 : -1, lech: r() * .14 - .03, to: .5 + r(), mau: (r() * 3) | 0 });
     for (i = 0; i < 260; i++) co.push({ z: r() * .95, b: i % 2 ? 1 : -1, lech: -.05 + r() * .4, h: .5 + r(), p: r() * 6, hoa: r() < .08 });
     for (i = 0; i < 40; i++) lap.push({ z: .12 + r() * .8, x: r() * 1.6 - .8, p: r() * 6.28, v: 1.5 + r() * 2.5 });
     da.sort(function (a, c) { return c.z - a.z; }); co.sort(function (a, c) { return c.z - a.z; });
-    function bo(k) {                        // đường viền lòng suối, k > 1 là mép rộng hơn
-      g.beginPath(); var i, z; for (i = 0; i <= 30; i++) { z = i / 30; g[i ? 'lineTo' : 'moveTo'](giua(z) - nua(z) * k, Y(z)); } for (i = 30; i >= 0; i--) { z = i / 30; g.lineTo(giua(z) + nua(z) * k, Y(z)); } g.closePath();
+    function mep(z, k, s) { return giua(z) + s * nua(z) * (k + (Math.sin(z * 41 + s * 2) * .05 + Math.sin(z * 97 + s) * .03) * (k > 1 ? 1.6 : 1)); }
+    function bo(k) {                        // đường viền lòng suối lồi lõm tự nhiên, k > 1 là mép rộng hơn
+      g.beginPath(); var i, z; for (i = 0; i <= 80; i++) { z = i / 80; g[i ? 'lineTo' : 'moveTo'](mep(z, k, -1), Y(z)); } for (i = 80; i >= 0; i--) { z = i / 80; g.lineTo(mep(z, k, 1), Y(z)); } g.closePath();
     }
+    // vài kiểu đá vẽ sẵn: hình không đều, mặt sáng tối, lốm đốm, rêu, chân đá ướt
+    var mauDa = [0, 1, 2, 3, 4].map(function (kieu) {
+      var cv = document.createElement('canvas'); cv.width = 200; cv.height = 150; var c = cv.getContext('2d'), n = 8 + (r() * 4 | 0), d = [], i;
+      for (i = 0; i < n; i++) { var a = i / n * 6.283, R = .72 + r() * .28; d.push([100 + Math.cos(a) * 92 * R, 86 + Math.sin(a) * (Math.sin(a) > 0 ? 44 : 74) * R]); }
+      function hinh() { c.beginPath(); c.moveTo((d[n - 1][0] + d[0][0]) / 2, (d[n - 1][1] + d[0][1]) / 2); d.forEach(function (p, i) { var q = d[(i + 1) % n]; c.quadraticCurveTo(p[0], p[1], (p[0] * .62 + q[0] * .38 + (p[0] + q[0]) / 2) / 2, (p[1] * .62 + q[1] * .38 + (p[1] + q[1]) / 2) / 2); c.lineTo((p[0] + q[0]) / 2, (p[1] + q[1]) / 2); }); c.closePath(); }
+      var m = c.createLinearGradient(50, 10, 140, 140), mau = [['#c9c2ad', '#8d8874', '#4a493d'], ['#b9b7a6', '#7d8070', '#40473a'], ['#cbb99a', '#94836a', '#544a3a'], ['#b4b9b0', '#767f79', '#3c4744'], ['#c4bca6', '#857d66', '#484232']][kieu];
+      m.addColorStop(0, mau[0]); m.addColorStop(.45, mau[1]); m.addColorStop(1, mau[2]); hinh(); c.fillStyle = m; c.fill(); c.save(); hinh(); c.clip();
+      for (i = 0; i < 4; i++) { c.fillStyle = i % 2 ? 'rgba(255,250,225,.16)' : 'rgba(30,30,20,.17)'; c.beginPath(); var x = 30 + r() * 140, y = 25 + r() * 90; c.moveTo(x, y); c.lineTo(x + 20 + r() * 60, y - 10 + r() * 30); c.lineTo(x - 10 + r() * 50, y + 25 + r() * 35); c.fill(); }   // mặt đá gãy
+      for (i = 0; i < 420; i++) { c.fillStyle = r() < .5 ? 'rgba(255,250,230,.22)' : 'rgba(25,28,15,.24)'; c.fillRect(r() * 200, r() * 150, 1 + r() * 2.5, 1 + r() * 2.5); }
+      for (i = 0; i < 190; i++) { c.fillStyle = ['rgba(96,128,44,.55)', 'rgba(140,164,62,.5)', 'rgba(70,102,36,.5)'][i % 3]; c.beginPath(); c.arc(55 + r() * 90 + (kieu - 2) * 12, 14 + Math.pow(r(), 2) * 50, 1 + r() * 4.5, 0, 7); c.fill(); }
+      var uot = c.createLinearGradient(0, 92, 0, 135); uot.addColorStop(0, 'rgba(14,34,30,0)'); uot.addColorStop(1, 'rgba(14,34,30,.7)'); c.fillStyle = uot; c.fillRect(0, 92, 200, 58); c.restore();
+      return cv;
+    });
     // chiếc lá, vẽ sẵn một lần
     var la = document.createElement('canvas'); la.width = 640; la.height = 420;
     (function () {
@@ -205,10 +219,11 @@ var Cach = (function () {
       co.forEach(function (o) { g.globalAlpha = Math.min(1, (1 - o.z) * 2.2); var hw = nua(o.z), x = giua(o.z) + o.b * hw * (1.04 + o.lech), y = Y(o.z), s = (1 - o.z * .85), cy = 30 * o.h * s, lay = Math.sin(t * 1.3 + o.p) * 4 * s;
         g.strokeStyle = ['#4f7d34', '#6c9a40', '#86ad4c'][(o.p | 0) % 3]; g.lineWidth = 1 + 2.4 * s; [-.45, 0, .5].forEach(function (l) { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l * cy * .4, y - cy * .7, x + l * cy + lay, y - cy * (1 - Math.abs(l) * .35)); g.stroke(); });
         if (o.hoa) { g.fillStyle = (o.p | 0) % 2 ? '#fff4d6' : '#f6c1c8'; g.beginPath(); g.arc(x + lay, y - cy, 2 + 3.5 * s, 0, 7); g.fill(); } });
-      da.forEach(function (o) { g.globalAlpha = Math.min(1, (1 - o.z) * 2.2); var hw = nua(o.z), x = giua(o.z) + o.b * hw * (1 + o.lech), y = Y(o.z), R = (7 + 17 * o.to) * (1 - o.z * .86);
-        if (o.lech < .03) { g.strokeStyle = 'rgba(235,255,250,' + (.3 + .15 * Math.sin(t * 3 + o.to * 9)) + ')'; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y + R * .28, R * 1.22, R * .46, 0, 0, 7); g.stroke(); }
-        var m = g.createRadialGradient(x - R * .35, y - R * .45, R * .1, x, y, R * 1.2); m.addColorStop(0, ['#cfc9b4', '#b9bfae', '#c6b8a0'][o.mau]); m.addColorStop(1, ['#55564a', '#47503f', '#5a5142'][o.mau]); g.fillStyle = m; g.beginPath(); g.ellipse(x, y, R, R * .66, 0, 0, 7); g.fill();
-        g.fillStyle = 'rgba(106,142,62,.75)'; g.beginPath(); g.ellipse(x - R * .15, y - R * .46, R * .55, R * .18, -.15, 0, 7); g.fill(); });
+      da.forEach(function (o) { var x = mep(o.z, 1.01 + o.lech, o.b), y = Y(o.z), R = (6 + 24 * o.to * o.to) * (1 - o.z * .86), a = Math.min(1, (1 - o.z) * 2.2);
+        g.globalAlpha = a; g.fillStyle = 'rgba(18,30,14,.34)'; g.beginPath(); g.ellipse(x + R * .2, y + R * .3, R * 1.2, R * .42, 0, 0, 7); g.fill();   // bóng đổ
+        g.drawImage(mauDa[(o.mau + (o.to * 7 | 0)) % 5], x - R, y - R * .98, R * 2, R * 1.5);
+        if (o.lech < .03) { g.strokeStyle = 'rgba(235,255,250,' + (.25 + .14 * Math.sin(t * 3 + o.to * 9)) + ')'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(x, y + R * .27, R * 1.02, R * .24, 0, .1, 3.04); g.stroke(); }
+        else { g.strokeStyle = 'rgba(96,126,48,.9)'; g.lineWidth = 1 + 1.4 * (1 - o.z); for (var i = 0; i < 6; i++) { var gx = x - R + i * R * .4; g.beginPath(); g.moveTo(gx, y + R * .42); g.quadraticCurveTo(gx + (i % 3 - 1) * R * .14, y + R * .1, gx + (i % 3 - 1) * R * .32, y - R * (.02 + (i % 2) * .2)); g.stroke(); } } });   // cỏ lấn chân đá
       g.globalAlpha = 1;
     }
     var tha = 0, tiep = 0;
