@@ -184,9 +184,9 @@ var Cay = (function () {
   /* ---------- vẽ một khung hình ---------- */
   function nenRung(g, w, h) {
     var a = hinh.rung; if (!a) { g.fillStyle = '#2c4a37'; g.fillRect(0, 0, w, h); return; }
-    // đường chân trời trong ảnh (52% chiều cao) nằm hơi trên mặt đất của cây
-    var chan = OY + (DAT - 70) * S, k = Math.max(w / a.width, chan / (a.height * .52), (h - chan) / (a.height * .48));
-    g.drawImage(a, (w - a.width * k) / 2, chan - a.height * .52 * k, a.width * k, a.height * k);
+    // gốc cây đứng trên gò cỏ, ở khoảng 74% chiều cao ảnh
+    var chan = OY + DAT * S, k = Math.max(w / a.width, chan / (a.height * .74), (h - chan) / (a.height * .26));
+    g.drawImage(a, (w - a.width * k) / 2, chan - a.height * .74 * k, a.width * k, a.height * k);
     var m = g.createRadialGradient(w / 2, OY + 400 * S, 20, w / 2, OY + 400 * S, 620 * S); m.addColorStop(0, 'rgba(255,246,206,.5)'); m.addColorStop(1, 'rgba(255,246,206,0)'); g.fillStyle = m; g.fillRect(0, 0, w, h);
   }
   function nhanVat(g, ten, x, y, h, lat, t, pha) {
@@ -214,7 +214,7 @@ var Cay = (function () {
     i = ds[Math.floor(ds.length * (.3 + Math.random() * .4))]; daRung[i] = 1;
     if (giam) { if (!chay) ve(); return; }
     var p = P(la[i]); loe(p, '255,214,110', 70, .7);
-    hat.push({ roi: 1, x: p.x, y: p.y, vy: 0, w: 0, a: la[i].goc, k: la[i].to * .62, hinh: '2' + la[i].kieu + la[i].sac, san: 1028 + Math.random() * 14, nam: 0, mo: 1 });
+    hat.push({ roi: 1, x: p.x, y: p.y, vy: 0, w: 0, a: la[i].goc, k: la[i].to * .9, hinh: '2' + la[i].kieu + la[i].sac, san: 1028 + Math.random() * 14, nam: 0, mo: 1 });
   }
   function veLa(g, i, t) {
     var st = mauLa(i); if (!st) return;
@@ -281,7 +281,8 @@ var Cay = (function () {
       }
       if (h.roi) {                          // lá vàng rụng, nằm dưới gốc một lát rồi tan
         if (h.y < h.san) { h.vy = Math.min(300, h.vy + 260 * dt); h.w += dt * 3.2; h.x += Math.sin(h.w) * 60 * dt; h.y = Math.min(h.san, h.y + h.vy * dt); h.a += Math.cos(h.w) * 1.8 * dt; return true; }
-        h.nam += dt; h.mo = 1 - Math.max(0, h.nam - 1.2) / 1.6; return h.mo > 0;
+        if (!h.nam) loe({ x: h.x, y: h.y }, '255,214,110', 90, .8);     // đốm sáng chỗ lá chạm đất
+        h.nam += dt; h.mo = 1 - Math.max(0, h.nam - .9) / 1.1; return h.mo > 0;
       }
       h.vy = Math.min(78, h.vy + 60 * dt); h.w += dt * 3; h.x += Math.sin(h.w) * 46 * dt; h.y += h.vy * dt; h.a = (h.a || 0) + Math.cos(h.w) * 1.4 * dt;   // lá bay
       if (h.y >= h.san) return false;

@@ -83,9 +83,15 @@
     // muc, cach, sau: máy chủ vẫn đòi đủ trường nên gửi giá trị cố định
     var l = { truoc: L.c.id, muc: 3, cach: 'khong', sau: tot ? 'nhe' : 'vay', ket: tot ? 'tot' : 'xau' };
     function cho(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-    // cây sáng lên; góp điều nặng thì sau đó một lá vàng rụng, chờ lá chạm đất rồi mới hiện thẻ
-    var toi = cho(900).then(function () { if (tot) return; Cay.rung(); return cho(2900); }); Cay.toa(); phu.hidden = true; day.classList.add('an'); dangDien = true; Cay.lang(3); if (window.Am) Am.mo();
-    baoTin('Cây đang đón năng lượng của bạn…');
+    phu.hidden = true; day.classList.add('an'); dangDien = true; Cay.toa(); Cay.lang(3); if (window.Am) Am.mo();
+    baoTin('Cây đang lắng nghe bạn…');
+    // lỡ chạm nhầm thì còn 2 giây để chọn lại, sau đó mới góp vào cây
+    var lai = el('button', 'chon-lai'); lai.type = 'button'; lai.append('Bạn chọn ' + L.c.ten + ' · ', el('b', '', 'Chọn lại'));
+    var hen = setTimeout(gui, 2000); lai.onclick = function () { clearTimeout(hen); lai.remove(); dangDien = false; baoTin(''); hoi(); }; document.body.appendChild(lai);
+    function gui() {
+    lai.remove();
+    // góp điều nặng thì một lá vàng rụng; chờ lá chạm đất và tan rồi mới hiện thẻ
+    var toi = tot ? Promise.resolve() : (Cay.rung(), cho(4500));
     var roi = tot ? '' : 'Một chiếc lá vàng vừa rụng xuống gốc rồi tan đi. ';
     function xong(dau, chu) { dangDien = false; baoTin(''); hienGop(L, dau, roi + chu); }
     Promise.all([Api.gop(l), toi]).then(function (a) {
@@ -93,11 +99,12 @@
       if (r.khongGhi) return xong('Cây nghe bạn rồi.', 'Bạn đã chọn không góp dữ liệu nên cây giữ nguyên.');
       if (r.het) { Cay.dat(cay = r.cay); return xong('Cây nghe bạn rồi.', r.nghen ? 'Đang có rất nhiều người ghé cây nên lượt này chưa được tính.' : 'Hôm nay bạn đã góp đủ cho cây rồi. Bạn vẫn dùng các cách thư giãn bao lâu tuỳ thích.'); }
       cay = r.cay; if (window.Am) Am.baNot(!tot); baoTin('');
-      var chu = roi + ke(r.ev), hien = false;
-      function the() { if (hien) return; hien = true; dangDien = false; hienGop(L, 'Bạn vừa đóng góp một phần năng lượng nhỏ vào cây cảm xúc.', chu); }
+      var chu = tot ? ke(r.ev) : roi.trim(), hien = false;   // lúc đang buồn thì không kèm số đếm quả
+      function the() { if (hien) return; hien = true; dangDien = false; hienGop(L, tot ? 'Bạn vừa đóng góp một phần năng lượng nhỏ vào cây cảm xúc.' : 'Cảm ơn bạn đã chia sẻ với cây.', chu); }
       Cay.dien(r.ev, r.cay, function () { dangDien = false; viet(); the(); });
       setTimeout(the, tot ? 1400 : 0);      // đủ để thấy lá sáng lên, không bắt chờ cả màn diễn
-    }).catch(function () { xong('Cây nghe bạn rồi.', 'Mạng đang yếu nên chiếc lá này chưa tới được cây chung.'); });
+    }).catch(function () { xong('Cây nghe bạn rồi.', 'Mạng đang yếu nên lượt này chưa tới được cây chung.'); });
+    }
   }
   function ke(ev) {                         // kể đúng những gì vừa đổi trên cây
     var n = { them: 0, sang: 0 }, qua = '', hai = 0, moc = 0, p = [];
@@ -109,7 +116,7 @@
     if (qua) p.push(qua); var s = p.join(', '); s = s ? s.charAt(0).toUpperCase() + s.slice(1) + '.' : '';
     if (hai) s += ' Tibo và Wisp vừa hái ' + hai + ' quả chín.'; if (moc) s += ' Cây có thêm: ' + ND.moc[moc - 1] + '!'; else if (cay.moc < 6) s += ' ' + conLai() + '.'; return s;
   }
-  function conLai() { var k = cay.moc, t = ND.moc[k]; return 'Còn ' + Math.max(1, Api.mocs()[k] - cay.hai) + ' quả nữa: ' + (t.indexOf('Suối Gương') ? t.charAt(0).toLowerCase() + t.slice(1) : t); }
+  function conLai() { var k = cay.moc, t = ND.moc[k]; return 'Hái thêm ' + Math.max(1, Api.mocs()[k] - cay.hai) + ' quả chín là có ' + (t.indexOf('Suối Gương') ? t.charAt(0).toLowerCase() + t.slice(1) : t); }
   function theKet(noi) { var d = el('div'); noi.forEach(function (n) { d.appendChild(n); }); ket.replaceChildren(d); ket.setAttribute('role', 'status'); ket.hidden = false; day.classList.add('an'); }
   function canGiup(L) {                     // cảm xúc nặng: luôn có đường tới người giúp
     if (L.c.tot) return el('span');

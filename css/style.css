@@ -124,3 +124,4 @@ textarea{width:100%;font:inherit;font-size:17px;line-height:1.6;padding:16px;bor
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}.la-troi.di{transition-duration:.01ms}}
 #ket .can-giup button{color:#7a4a12}
 .ket .hoi-them{margin-top:12px;font-weight:600;color:var(--rung)}.ket .lien{margin-top:10px}
+.chon-lai{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(28px + env(safe-area-inset-bottom));z-index:40;background:var(--giay);color:var(--rung);border-radius:999px;padding:12px 22px;min-height:48px;white-space:nowrap;box-shadow:0 8px 24px rgba(8,24,14,.35)}.chon-lai b{text-decoration:underline}
