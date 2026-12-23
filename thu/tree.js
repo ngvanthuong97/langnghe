@@ -168,13 +168,16 @@ var Cay = (function () {
   LOT[3] = LOT[2].concat([[315, 752], [690, 748], [395, 775], [605, 770], [165, 708], [840, 705], [255, 728], [745, 722]]);
   LOT[4] = LOT[3].concat([[105, 760], [210, 795], [300, 815], [700, 800], [440, 790], [565, 785], [130, 805], [890, 730]]);
   function veLot(g, cp) { var r = rng(55); (LOT[cp] || []).forEach(function (p) { chumLa(g, p[0], p[1], cp === 2 ? 10 : 13, cp === 2 ? 55 : 66, r, CAP[cp].la); }); }
+  // Hoa nở trên chỗ đang có lá, cấp nào cũng có, cấp càng cao càng nhiều (đây mới là hình, chưa phải luật chơi)
   function veHoa(g) {
-    var r = rng(91), i, k, cho = [[250, 300], [380, 210], [620, 200], [760, 300], [160, 440], [850, 430], [330, 420], [690, 450], [500, 300], [230, 560], [780, 570], [420, 620], [590, 600], [140, 680], [300, 760], [705, 750], [520, 480], [860, 640]];
-    cho.forEach(function (p, n) {
-      for (i = 0; i < 4; i++) { var x = p[0] + (r() - .5) * 54, y = p[1] + (r() - .5) * 40, R = 8 + r() * 3.5;
-        g.fillStyle = n % 3 ? '#ffd1dc' : '#fff7e2'; for (k = 0; k < 5; k++) { var a = k * 1.2566 + n; g.beginPath(); g.ellipse(x + Math.cos(a) * R * .7, y + Math.sin(a) * R * .7, R * .62, R * .44, a, 0, 7); g.fill(); }
+    var cp = cap(), cho = LuatCay.soCho(cp), moi = { 1: 13, 2: 10, 3: 8, 4: 7 }[cp], r = rng(91), i, j, k;
+    for (i = 3; i < cho; i += moi) {
+      if (!s.la[i] || s.la[i] === '0' || daRung[i]) { r(); r(); continue; }
+      var p = P(la[i]), n = 2 + (i % 2);
+      for (j = 0; j < n; j++) { var x = p.x + (r() - .5) * 40, y = p.y + (r() - .5) * 28, R = 7.5 + r() * 3;
+        g.fillStyle = i % 3 ? '#ffd1dc' : '#fff7e2'; for (k = 0; k < 5; k++) { var a = k * 1.2566 + i; g.beginPath(); g.ellipse(x + Math.cos(a) * R * .7, y + Math.sin(a) * R * .7, R * .62, R * .44, a, 0, 7); g.fill(); }
         g.fillStyle = '#f4ac2c'; g.beginPath(); g.arc(x, y, R * .34, 0, 7); g.fill(); }
-    });
+    }
   }
   function chumLa(g, x, y, n, R, r, to) {
     for (var i = 0; i < n; i++) {
@@ -319,7 +322,7 @@ var Cay = (function () {
     for (i = 0; i < cho; i++) if (la[i].sau) veLa(g, i, t);
     if (mocHien >= 1) veDen(g, t);
     for (i = 0; i < cho; i++) if (!la[i].sau) veLa(g, i, t);
-    if (cap() === 4) veHoa(g);       // cổ thụ nở hoa, dấu riêng của cấp 4
+    veHoa(g);
     for (i = 0; i < 24; i++) veQua(g, i, t);
     if (mocHien >= 3) veXichDu(g, t);
     if (mocHien >= 5) veSuoi(g, t);

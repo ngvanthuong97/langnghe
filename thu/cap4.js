@@ -1,8 +1,9 @@
-/* Trang xem thử: cây ở cấp cao (mặc định cấp 4, thêm ?cap=2 hoặc ?cap=3 để xem cấp khác).
+/* Trang xem thử: cây ở cấp cao (mặc định cấp 4, thêm ?cap=1, 2, 3 để xem cấp khác).
    Chỉ nằm trên máy người xem (khoá riêng lnthu_), không gửi gì tới cây chung. */
 window.LANGNGHE.APPS_SCRIPT_URL = '';
+ND.moc[4] = 'Hồ Gương';
 (function () {
-  var cap = +((/[?&]cap=([2-4])/.exec(location.search) || [])[1] || 4);
+  var cap = +((/[?&]cap=([1-4])/.exec(location.search) || [])[1] || 4);
   var ngay = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
   var cay = LuatCay.moi(ngay), mocs = LuatCay.mocs(LuatCay.MAC_DINH);
   while (cay.moc < (cap - 1) * 2) {
