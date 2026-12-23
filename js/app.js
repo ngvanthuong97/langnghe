@@ -1,0 +1,183 @@
+/* Lắng Nghe · dẫn người dùng đi từ câu hỏi, qua một cách giải toả, về lại cây. */
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, C = window.LANGNGHE;
+  var day = $('day'), phu = $('phu'), to = $('to'), man = $('man'), ket = $('ket');
+  var cay = null, loi = [], luot = null, donDep = null, dangDien = false, truocFocus = null;
+  var XEM = /[?&]xem=1/.test(location.search);
+
+  function el(t, c, h) { var e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.textContent = h; return e; }
+  function nut(ch, f, phuNut) { var b = el('button', phuNut ? 'nut phu' : 'nut', ch); b.type = 'button'; b.onclick = f; return b; }
+  function anh(n) { var i = el('img'); i.src = 'assets/' + n + '.webp'; i.alt = ''; return i; }
+  function chon(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function baoTin(s, giay) { var t = $('thong-bao'); t.textContent = s; t.hidden = !s; clearTimeout(baoTin.h); if (s && giay) baoTin.h = setTimeout(function () { t.hidden = true; }, giay * 1000); }
+
+  /* ---------- Khung trượt lên ---------- */
+  function moTo(tieu, phuDe, noi, dong) {
+    var d = el('div', 'to-dau'), chu = el('div'), h = el('h2', '', tieu); h.id = 'to-ten'; chu.appendChild(h); if (phuDe) chu.appendChild(el('p', 'phu-de', phuDe));
+    var x = el('button', 'dong'); x.type = 'button'; x.setAttribute('aria-label', 'Đóng'); x.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'; x.onclick = dong || dongTo; moTo.dong = x.onclick;
+    d.append(chu, x); to.replaceChildren(d); [].concat(noi).forEach(function (n) { to.appendChild(n); });
+    to.setAttribute('aria-labelledby', 'to-ten'); if (phu.hidden) truocFocus = document.activeElement; phu.hidden = false; day.classList.add('an'); ket.hidden = true; to.scrollTop = 0; to.focus({ preventScroll: true });
+  }
+  function dongTo() { phu.hidden = true; if (man.hidden && ket.hidden) day.classList.remove('an'); if (truocFocus && truocFocus.isConnected) truocFocus.focus({ preventScroll: true }); }
+  phu.addEventListener('click', function (e) { if (e.target === phu) moTo.dong(); });
+  addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { if (!phu.hidden) moTo.dong(); else if (!man.hidden) thoiLam(); }
+    if (e.key === 'Tab' && !phu.hidden) { var f = to.querySelectorAll('button,a,input'), a = f[0], z = f[f.length - 1]; if (e.shiftKey && (document.activeElement === a || document.activeElement === to)) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } }
+  });
+
+  /* ---------- 1. Đang thấy thế nào ---------- */
+  function hoi() {
+    if (dangDien) return;
+    ketDong(); luot = {}; var g = el('div', 'mats');
+    ND.camXuc.forEach(function (c) { var b = mat(c); b.onclick = function () { luot = { c: c, da: [] }; mucDo(); }; g.appendChild(b); });
+    var ghi = el('p', 'nho ghi-chu'); ghi.append(Api.tuChoi() ? 'Bạn đã chọn không góp dữ liệu, cây sẽ không đổi. ' : Api.chung ? 'Câu trả lời được góp vào cây chung, không kèm tên bạn. ' : 'Câu trả lời chỉ nằm trên máy bạn. '); var a = el('a', '', 'Tìm hiểu thêm'); a.href = 'chinh-sach.html'; ghi.appendChild(a);
+    moTo('Hôm nay bạn đang thấy thế nào?', 'Chọn khuôn mặt giống bạn nhất lúc này.', [g, ghi]);
+  }
+  function mat(c, the) { var b = el(the || 'button', 'mat t-' + c.id); if (!the) b.type = 'button'; var s = el('span'); s.appendChild(anh(c.mat)); b.append(s, c.ten); return b; }
+
+  /* ---------- 2. Nhiều hay ít ---------- */
+  function mucDo() {
+    var d = el('div', 'muc-dau'); d.append(mat(luot.c, 'div'), el('p', 'loi-dan', luot.c.dap)); d.lastChild.style.fontSize = '18px';
+    var m = el('div', 'muc'); ND.mucDo.forEach(function (t, i) { var b = el('button'); b.type = 'button'; var l = el('i'); l.style.width = l.style.height = (18 + i * 8) + 'px'; b.append(l, el('span', '', t)); b.onclick = function () { luot.muc = i + 1; goiY(); }; m.appendChild(b); });
+    moTo('Cảm giác ấy đang nhiều chừng nào?', '', [d, m, lien('Chọn lại cảm xúc', hoi)]);
+  }
+  function lien(t, f) { var b = el('button', 'lien', t); b.type = 'button'; b.onclick = f; return b; }
+
+  /* ---------- 3. Chọn một cách ---------- */
+  var HINH = {
+    donCui: '<path d="M12 40h28" stroke="#8a6040" stroke-width="9"/><path d="M18 8l17 25" stroke="#b28558" stroke-width="5"/><path d="M12 15L24 6l7 9-9 7z" fill="#90a0aa"/>',
+    trong: '<path d="M20 28h12l2 16H18z" fill="#e8d3a6"/><path d="M6 29C6 14 15 8 26 8s20 6 20 21z" fill="#d95f4d"/><circle cx="19" cy="18" r="3.200" fill="#fff6e0"/><circle cx="32" cy="21" r="3.800" fill="#fff6e0"/>',
+    tho: '<circle cx="26" cy="26" r="19" fill="#d6e6c0"/><circle cx="26" cy="26" r="12" fill="#a9cc84"/><circle cx="26" cy="26" r="5.500" fill="#5a9142"/>',
+    nhac: '<path d="M19 38V13l20-5v25" fill="none" stroke="#2d5240" stroke-width="4"/><circle cx="14" cy="38" r="6" fill="#5a9142"/><circle cx="34" cy="33" r="6" fill="#5a9142"/>',
+    thala: '<path d="M7 24C16 6 36 6 45 17 37 35 18 38 7 24z" fill="#7bb055"/><path d="M8 24q18-7 36-7" stroke="#3f7434" stroke-width="2" fill="none"/><path d="M6 43q7-5 13 0t13 0 13 0" stroke="#5a9aa0" stroke-width="3" fill="none"/>',
+    giacquan: '<path d="M5 26q21-24 42 0-21 24-42 0z" fill="#fff" stroke="#2d5240" stroke-width="3"/><circle cx="26" cy="26" r="8" fill="#5a9142"/><circle cx="26" cy="26" r="3.500" fill="#1f3b2d"/>',
+    loitute: '<rect x="6" y="12" width="40" height="28" rx="5" fill="#f1dca6"/><path d="M7 15l19 14 19-14" fill="none" stroke="#a87b2c" stroke-width="3"/>',
+    guiloi: '<path d="M26 44C4 28 8 10 18 10c5 0 8 4 8 7 0-3 3-7 8-7 10 0 14 18-8 34z" fill="#dc7060"/>',
+    domdom: '<circle cx="26" cy="26" r="20" fill="#2d4a55"/><circle cx="18" cy="20" r="4" fill="#eaff9c"/><circle cx="34" cy="26" r="5" fill="#eaff9c"/><circle cx="23" cy="36" r="3" fill="#eaff9c"/>',
+    hopvui: '<rect x="12" y="16" width="28" height="29" rx="7" fill="#d5e6ea" stroke="#5a8f98" stroke-width="2.500"/><rect x="15" y="8" width="22" height="7" rx="2" fill="#a87642"/><path d="M26 23l2.600 5.200 5.800.8-4.200 4.100 1 5.800-5.200-2.700-5.200 2.700 1-5.800-4.200-4.100 5.800-.8z" fill="#e2ab34"/>'
+  };
+  function theCach(id) { var c = ND.cach[id], b = el('button', 'cach-nut'); b.type = 'button'; b.innerHTML = '<svg viewBox="0 0 52 52" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + HINH[id] + '</svg>'; b.append(el('b', '', c.ten), el('em', '', c.phut), el('small', '', c.mota)); b.onclick = function () { lam(id); }; return b; }
+  function goiY(tatCa) {
+    var ds = tatCa === true ? Object.keys(ND.cach) : luot.c.goi, d = el('div', 'cach'); ds.forEach(function (id) { d.appendChild(theCach(id)); });
+    var noi = [d]; if (tatCa !== true) noi.push(lien('Xem tất cả các cách', function () { goiY(true); }));
+    if (!luot.da.length) noi.push(lien('Không cần đâu, mình chỉ muốn góp cảm xúc', function () { luot.cach = 'khong'; gop(luot.c.tot ? 'nhe' : 'vay'); }));
+    if (!luot.c.tot && luot.muc >= 4) noi.push(lien('Mình cần người giúp', giup));
+    moTo(luot.c.tot ? 'Giữ cảm giác này lâu thêm chút nhé' : 'Mình thử một cách nhé', luot.c.tot ? '' : 'Chọn cái nào bạn thấy vừa sức lúc này.', noi);
+  }
+
+  /* ---------- 4. Làm ---------- */
+  function lam(id) {
+    luot.cach = id; phu.hidden = true; ket.hidden = true; day.classList.add('an'); Am.mo(); Cay.dung();
+    var dau = el('div', 'man-dau'), san = el('div', 'san'); dau.append(el('h2', '', ND.cach[id].ten), nutThoi()); man.replaceChildren(san, dau); man.hidden = false; var xongRoi = false;
+    donDep = Cach[id](san, function () { if (xongRoi) return; xongRoi = true; dongMan(); luot.da.push(id); hoiLai(); }, loi) || function () {};
+  }
+  function nutThoi() { var b = el('button', '', 'Dừng lại'); b.type = 'button'; b.onclick = thoiLam; return b; }
+  function dongMan() { if (donDep) { donDep(); donDep = null; } man.hidden = true; man.replaceChildren(); Cay.tiep(); }
+  function thoiLam() { dongMan(); goiY(); }            // bỏ giữa chừng thì cây không đổi
+
+  /* ---------- 5. Hỏi lại ---------- */
+  function hoiLai() {
+    var d = el('div', 'sau'), v = luot.c.tot, ds = v ? [['nhe', 'Vui hơn nữa', 'mat-vui'], ['vay', 'Vẫn dễ chịu như lúc nãy', 'mat-binhyen'], ['nang', 'Hơi chùng xuống', 'mat-khota']] : [['nhe', 'Nhẹ hơn một chút', 'mat-binhyen'], ['vay', 'Vẫn vậy', luot.c.mat], ['nang', 'Nặng hơn', 'mat-buon']];
+    ds.forEach(function (x) { var b = el('button'); b.type = 'button'; b.append(anh(x[2]), x[1]); b.onclick = function () { gop(x[0]); }; d.appendChild(b); });
+    moTo('Giờ bạn thấy sao rồi?', 'Trả lời thật lòng nhé, cây không chấm điểm.', [d], dongTo); day.classList.add('an');
+  }
+
+  /* ---------- 6. Cây đổi ---------- */
+  function gop(sau) {
+    if (dangDien) return;
+    var tot = luot.c.tot || sau === 'nhe', l = { truoc: luot.c.id, muc: luot.muc, cach: luot.cach, sau: sau, ket: tot ? 'tot' : 'xau' }, L = luot;
+    phu.hidden = true; day.classList.add('an'); dangDien = true; baoTin('Cây đang lắng nghe…'); Cay.lang(3);
+    Api.gop(l).then(function (r) {
+      baoTin('');
+      if (r.khongGhi) return hienKet(L, tot, sau, 'Bạn đã chọn không góp dữ liệu nên cây giữ nguyên.', []);
+      if (r.het) { Cay.dat(cay = r.cay); return hienKet(L, tot, sau, r.nghen ? 'Đang có rất nhiều người ghé cây nên lượt này chưa được tính.' : 'Hôm nay bạn đã góp đủ cho cây rồi. Bạn vẫn dùng các cách thư giãn bao lâu tuỳ thích.', []); }
+      cay = r.cay; if (window.Am) Am.baNot(!tot);
+      Cay.dien(r.ev, r.cay, function () { viet(); hienKet(L, tot, sau, ke(r.ev, tot), r.ev); });
+    }).catch(function () { baoTin(''); hienKet(L, tot, sau, 'Mạng đang yếu nên chiếc lá này chưa tới được cây chung.', []); });
+  }
+  function ke(ev, tot) {
+    var p = [], n = { len: 0, xuong: 0, rung: 0 }, qua = '', hai = 0, moc = 0;
+    ev.forEach(function (e) {
+      if (e.t === 'sang') n.len++; if (e.t === 'la') { if (e.den === 0) n.rung++; else if (tot) n.len++; else n.xuong++; }
+      if (e.t === 'qua') qua = tot ? (e.den === 4 ? 'một quả vừa chín đỏ' : e.den ? 'một quả lớn thêm' : 'một quả hư đã được dọn đi') : e.den === 9 ? 'một quả non bị hư' : ''; if (e.t === 'hai') hai = e.ds.length; if (e.t === 'moc') moc = e.moc;
+    });
+    if (n.len) p.push(n.len + ' chiếc lá sáng lên'); if (n.xuong) p.push('một chiếc lá ngả màu'); if (n.rung) p.push('một chiếc lá rơi xuống gốc'); if (qua) p.push(qua);
+    var s = p.join(', '); s = s ? s.charAt(0).toUpperCase() + s.slice(1) + '.' : '';
+    if (hai) s += ' Tibo và Wisp vừa hái ' + hai + ' quả chín.'; if (moc) s += ' Cây có thêm: ' + ND.moc[moc - 1] + '!'; return s;
+  }
+  function hienKet(L, tot, sau, chu, ev) {
+    dangDien = false; var d = el('div'), h = el('div', 'hang'); d.append(el('p', 'loi-dan', chon(tot ? ND.xong.tot : ND.xong.xau)), el('p', 'nho', chu));
+    if (!tot) h.append(nut('Thử một cách khác', function () { luot = L; goiY(); }), nut('Ngồi ngắm cây', ketDong, true)); else h.append(nut('Lưu ảnh cây', chiaSe), nut('Ngồi ngắm cây', ketDong, true));
+    d.appendChild(h); ket.replaceChildren(d); ket.setAttribute('role', 'status'); ket.hidden = false;
+    if (!L.c.tot && L.muc === 5 && sau === 'nang') giup(true);
+  }
+  function ketDong() { ket.hidden = true; day.classList.remove('an'); }
+
+  /* ---------- Cần người giúp ---------- */
+  function giup(tu) {
+    var u = el('ul', 'ds-giup');
+    [['tel:0963061414', '096 306 1414', 'Đường dây nóng Ngày Mai, hỗ trợ tâm lý. 13:00 đến 20:30, thứ Tư đến Chủ nhật'], ['tel:111', '111', 'Tổng đài bảo vệ trẻ em, miễn phí, 24/7'], ['tel:115', '115', 'Cấp cứu, khi bạn hoặc ai đó đang gặp nguy hiểm']].forEach(function (x) { var l = el('li'), a = el('a'); a.href = x[0]; a.append(el('b', '', 'Gọi ' + x[1]), el('span', '', x[2])); l.appendChild(a); u.appendChild(l); });
+    var kq = !ket.hidden; moTo('Bạn không phải chịu một mình', 'Nếu bạn đang nghĩ tới việc làm đau mình hoặc thấy không an toàn, hãy gọi ngay hoặc tới bên một người bạn tin.', [u, el('p', 'nho ghi-chu', 'Lắng Nghe là nơi thư giãn, không thay thế bác sĩ hay nhà tâm lý.')], function () { dongTo(); if (tu === true || kq) { ket.hidden = false; day.classList.add('an'); } });
+  }
+
+  /* ---------- Về cây ---------- */
+  function tin() {
+    var d = el('div', 'tin'), m = Api.mocs(), s = LuatCay.dem(cay), u = el('ul', 'moc-ds');
+    d.append(el('p', '', 'Cả rừng chỉ có một cây này. Ai ghé cũng để lại một chút: khi bạn nhẹ lòng hơn, lá xanh thêm và quả lớn dần; khi vẫn còn nặng, cây giữ giùm bạn một chiếc lá vàng.'),
+      el('p', '', 'Khi quả chín đủ nhiều, Tibo và Wisp sẽ hái. Càng nhiều quả, cây càng lớn và quanh gốc có thêm chỗ ngồi chơi. Lá rụng dưới gốc được dọn vào ngày 1 mỗi tháng.'),
+      el('h3', '', 'Cây lúc này'), el('p', '', s.xanh + s.non + ' lá xanh, ' + s.vang + ' lá vàng, ' + s.kho + ' lá khô, ' + s.chin + ' quả chín. Đã hái ' + cay.hai + ' quả.'), el('h3', '', 'Những mốc của cây'));
+    ND.moc.forEach(function (t, i) { var l = el('li'); l.append(el('span', '', t), cay.moc > i ? el('span', 'roi', 'Đã có') : el('span', '', m[i] + ' quả')); u.appendChild(l); }); d.append(u, el('h3', '', 'Dữ liệu của bạn'));
+    var lb = el('label', 'cong-tac'), ip = el('input'); ip.type = 'checkbox'; ip.checked = !Api.tuChoi(); ip.onchange = function () { Api.tuChoi(!ip.checked); }; lb.append(ip, 'Góp cảm xúc ẩn danh của mình vào cây'); d.appendChild(lb);
+    var p = el('p', 'nho'); p.append('Những gì bạn viết không bao giờ rời khỏi máy. '); var a = el('a', '', 'Chính sách dữ liệu'); a.href = 'chinh-sach.html'; p.appendChild(a); d.appendChild(p);
+    var h = el('div', 'hang'); h.style.margin = '20px 0 0'; h.append(nut('Lưu ảnh cây', chiaSe), nut('Mình cần người giúp', function () { giup(); }, true)); d.appendChild(h);
+    d.append(el('p', 'nho ghi-chu', 'Lắng Nghe thuộc Rừng Thì Thầm của Tibo Studio.')); moTo('Cây Lắng Nghe', '', [d]);
+  }
+  function viet() {
+    var m = Api.mocs(), k = cay.moc; $('moc-chu').textContent = k < 6 ? 'Còn ' + Math.max(1, m[k] - cay.hai) + ' quả nữa: ' + ND.moc[k].charAt(0).toLowerCase() + ND.moc[k].slice(1) : 'Đã hái ' + cay.hai + ' quả';
+  }
+
+  /* ---------- Ảnh chia sẻ ---------- */
+  function chiaSe() {
+    Promise.all(['600 62px Lora', '500 30px "Be Vietnam Pro"'].map(function (f) { return document.fonts.load(f, 'Lắng Nghe Cây của mọi người'); })).then(veAnh, veAnh);
+  }
+  function veAnh() {
+    var W = 1080, H = 1350, c = Cay.chup(W, H), g = c.getContext('2d'), q = g.createLinearGradient(0, 0, 0, 250); q.addColorStop(0, 'rgba(14,34,24,.72)'); q.addColorStop(1, 'rgba(14,34,24,0)'); g.fillStyle = q; g.fillRect(0, 0, W, 250);
+    g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = '600 62px Lora,serif'; g.fillText('Lắng Nghe', W / 2, 104); g.font = '500 30px "Be Vietnam Pro",sans-serif'; g.fillText(Api.chung ? 'Cây chung của mọi người, hôm nay' : 'Cây của mình, hôm nay', W / 2, 156);
+    q = g.createLinearGradient(0, H - 150, 0, H); q.addColorStop(0, 'rgba(14,34,24,0)'); q.addColorStop(1, 'rgba(14,34,24,.8)'); g.fillStyle = q; g.fillRect(0, H - 150, W, 150); g.fillStyle = '#fff'; g.font = '500 28px "Be Vietnam Pro",sans-serif'; g.fillText(C.SITE_LABEL, W / 2, H - 42);
+    c.toBlob(function (b) {
+      var f = new File([b], 'cay-lang-nghe.jpg', { type: 'image/jpeg' }), chamTay = matchMedia('(pointer: coarse)').matches;
+      if (chamTay && navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f], title: 'Lắng Nghe', url: C.SITE_URL }).catch(function () {});
+      var a = el('a'); a.href = URL.createObjectURL(b); a.download = f.name; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 9000); baoTin('Đã lưu ảnh cây', 3);
+    }, 'image/jpeg', .9);
+  }
+
+  /* ---------- Âm thanh, ngày đêm ---------- */
+  function veAm() { var b = $('nut-am'), v = Am.bat(); b.classList.toggle('tat', !v); b.setAttribute('aria-pressed', v); b.setAttribute('aria-label', v ? 'Tắt tiếng' : 'Bật tiếng'); Api.ghi('am', v); }
+  $('nut-am').onclick = function () { Am.bat(!Am.bat()); veAm(); }; addEventListener('ln-am', veAm);
+  function gio(ngayLap) { if (XEM && gio.khoa) return; var h = new Date().getHours() + new Date().getMinutes() / 60; Cay.datDem(h >= 18.25 || h < 5.5, ngayLap); }
+
+  $('nut-hoi').onclick = hoi; $('nut-tin').onclick = function () { if (cay && !dangDien) tin(); };
+  document.querySelector('[data-mo=giup]').onclick = function () { giup(); };
+
+  /* ---------- Bảng xem trước: thêm ?xem=1 vào địa chỉ. Chỉ đổi cây trên máy này ---------- */
+  function bangXem() {
+    var x = $('xem'); x.hidden = false; function n(t, f) { var b = el('button', '', t); b.type = 'button'; b.onclick = f; x.appendChild(b); }
+    function luu() { Api.caySua(cay); Cay.dat(cay); viet(); }
+    function nhieu(k, loai) { for (var i = 0; i < k; i++) LuatCay.gop(cay, loai); luu(); }
+    function dien(loai) { if (dangDien) return; dangDien = true; var ev = LuatCay.gop(cay, loai); Api.caySua(cay); Cay.dien(ev, cay, function () { dangDien = false; viet(); }); }
+    n('Xem trước ▾', function () { x.classList.toggle('gon'); }); x.className = 'xem gon'; n('1 lượt tốt', function () { dien('tot'); }); n('1 lượt xấu', function () { dien('xau'); }); n('20 lượt tốt', function () { nhieu(20, 'tot'); }); n('20 lượt xấu', function () { nhieu(20, 'xau'); });
+    n('Diễn thu hoạch', function () { cay.qua = '444444440000000000000000'.replace(/^4/, '3'); var q = cay.qua; for (var i = 0; i < 400; i++) { var t = JSON.parse(JSON.stringify(cay)), ev = LuatCay.gop(t, 'tot'); if (ev.some(function (e) { return e.t === 'hai'; })) { Cay.dat(cay); cay = t; Api.caySua(cay); if (!dangDien) { dangDien = true; Cay.dien(ev, cay, function () { dangDien = false; viet(); }); } return; } } cay.qua = q; luu(); });
+    n('Tới mốc kế', function () { if (cay.moc < 6) { var c0 = LuatCay.soCho(LuatCay.cap(cay.moc)); cay.hai = Api.mocs()[cay.moc]; cay.moc++; var c1 = LuatCay.soCho(LuatCay.cap(cay.moc)); cay.la = cay.la.slice(0, c0) + '3'.repeat(c1 - c0) + cay.la.slice(c1); luu(); } });
+    n('Ngày / đêm', function () { gio.khoa = true; Cay.datDem(!Cay.laDem()); }); n('Sang tháng mới', function () { cay.rung = 0; cay.hu = 0; luu(); }); n('Cây ban đầu', function () { cay = LuatCay.moi(cay.thang); luu(); });
+  }
+
+  /* ---------- Bắt đầu ---------- */
+  Am.bat(Api.doc('am', true)); veAm();
+  function tai() { return Api.layCay().then(function (r) { loi = r.loi || []; if (dangDien) return r; cay = r.cay; Cay.dat(cay); viet(); return r; }); }
+  Promise.all([Cay.khoiDong($('canh')), tai()]).then(function (a) {
+    gio(true); if (XEM) bangXem();
+    baoTin(XEM ? '' : a[1].cu ? 'Chưa nối được với cây chung. Đây là hình cây lần cuối bạn thấy.' : !Api.chung ? 'Bản thử: cây này mới nằm trên máy bạn, chưa phải cây chung.' : '', 7);
+    setInterval(function () { if (!document.hidden && !dangDien && man.hidden && Api.chung) tai(); gio(); }, C.LAM_MOI * 1000);
+  });
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
+})();

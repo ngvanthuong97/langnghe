@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chính sách dữ liệu · Lắng Nghe</title>
+<link rel="icon" href="assets/icon-192.png"><link rel="stylesheet" href="css/fonts.css">
+<style>
+body{margin:0;background:#fbf5ea;color:#24332a;font:16px/1.7 "Be Vietnam Pro",system-ui,sans-serif}
+main{max-width:680px;margin:0 auto;padding:32px 22px 70px}
+a{color:#2d5240}h1{font:600 32px/1.25 Lora,serif;color:#1f3b2d;margin:24px 0 4px}h2{font:600 20px Lora,serif;color:#1f3b2d;margin:30px 0 4px}p{margin:6px 0}.nho{color:#5d6b60;font-size:14px}
+button{font:inherit;font-weight:600;border:0;border-radius:999px;padding:12px 22px;min-height:48px;background:#1f3b2d;color:#fff;cursor:pointer;margin-top:10px}:focus-visible{outline:3px solid #d9a441;outline-offset:3px}
+</style>
+</head>
+<body><main>
+<a href="./">← Về cây Lắng Nghe</a>
+<h1>Chính sách dữ liệu</h1><p class="nho">Cập nhật ngày 23/12/2026</p>
+<h2>Lắng Nghe ghi nhận gì</h2>
+<p>Khi bạn góp cảm xúc vào cây, web gửi đi: cảm xúc bạn chọn, mức độ, cách thư giãn bạn dùng, bạn thấy sao sau đó và thời điểm. Nếu bạn gửi lời tử tế, web gửi số thứ tự của câu có sẵn mà bạn chọn.</p>
+<p>Mỗi trình duyệt có một mã ngẫu nhiên, chỉ để giới hạn số lượt mỗi ngày và nhóm các lượt với nhau. Lắng Nghe không gắn mã này với tên, email, số điện thoại hay tài khoản nào.</p>
+<h2>Lắng Nghe không ghi nhận gì</h2>
+<p>Những gì bạn viết ở “Viết rồi thả lá” không gửi đi và không lưu lại. “Lọ niềm vui” chỉ nằm trên máy bạn. Web không hỏi tên, không xin vị trí, không có quảng cáo và không dùng công cụ theo dõi của bên thứ ba.</p>
+<h2>Dùng để làm gì, lưu ở đâu</h2>
+<p>Để cây chung lớn lên và để hiểu cách thư giãn nào giúp được nhiều người hơn. Dữ liệu nằm trong Google Sheets do Tibo Studio quản lý, chỉ xem ở dạng tổng hợp, không bán và không chia sẻ cho ai khác. Google có thể thấy địa chỉ mạng của bạn khi web kết nối tới dịch vụ của họ.</p>
+<h2>Quyền của bạn</h2>
+<p>Theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15, bạn có quyền đồng ý, từ chối, rút lại đồng ý và yêu cầu xoá dữ liệu. Bấm nút dưới đây để ngừng góp dữ liệu và xoá mọi thứ Lắng Nghe lưu trên máy này. Bạn vẫn dùng được các cách thư giãn.</p>
+<p>Nếu muốn xoá cả những lượt đã góp, hãy chép mã này gửi cho Tibo Studio trước khi bấm nút: <b id="ma"></b></p>
+<button type="button" id="xoa">Ngừng góp và xoá dữ liệu trên máy</button><p id="msg" role="status"></p>
+<h2>Không thay thế bác sĩ</h2>
+<p>Lắng Nghe là nơi thư giãn, không chẩn đoán hay điều trị. Nếu bạn đang nghĩ tới việc làm đau mình, hãy gọi <a href="tel:0963061414">096 306 1414</a> (Ngày Mai, 13:00 đến 20:30, thứ Tư đến Chủ nhật), <a href="tel:111">111</a> (trẻ em) hoặc <a href="tel:115">115</a> (cấp cứu).</p>
+<h2>Liên hệ</h2><p>Nhắn cho Tibo Studio qua TikTok <a href="https://www.tiktok.com/@tibo.studio">@tibo.studio</a>.</p>
+</main>
+<script>
+var ma = null; try { ma = JSON.parse(localStorage.getItem('ln_sid')); } catch (e) {}
+document.getElementById('ma').textContent = ma || 'máy này chưa có mã';
+document.getElementById('xoa').onclick = function () {
+  try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('ln_') === 0) localStorage.removeItem(k); }); localStorage.setItem('ln_tuchoi', 'true'); } catch (e) {}
+  document.getElementById('ma').textContent = 'đã xoá'; document.getElementById('msg').textContent = 'Đã ngừng góp và xoá dữ liệu trên máy này.';
+};
+</script>
+</body></html>
