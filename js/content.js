@@ -5,7 +5,7 @@ var ND = {
     { id: 'binhyen', ten: 'Bình yên', mat: 'mat-binhyen', tot: 1, goi: ['guiloi', 'nhac', 'hopvui'], dap: 'Một khoảng lặng thật đáng quý.' },
     { id: 'buon', ten: 'Buồn', mat: 'mat-buon', goi: ['thala', 'nhac', 'loitute'], dap: 'Buồn cũng không sao. Cây ở đây nghe bạn.' },
     { id: 'gian', ten: 'Giận', mat: 'mat-gian', goi: ['donCui', 'trong', 'thala'], dap: 'Giận là chuyện bình thường. Mình tìm cách để nó dịu xuống an toàn nhé.' },
-    { id: 'lo', ten: 'Lo lắng', mat: 'mat-lo', goi: ['tho', 'giacquan', 'nhac'], dap: 'Mình đi chậm lại cùng nhau nhé.' },
+    { id: 'lo', ten: 'Lo lắng', mat: 'mat-lo', goi: ['tho', 'dentroi', 'nhac'], dap: 'Mình đi chậm lại cùng nhau nhé.' },
     { id: 'met', ten: 'Mệt mỏi', mat: 'mat-met', goi: ['nhac', 'tho', 'domdom'], dap: 'Mình nghỉ một lát ở gốc cây nhé.' },
     { id: 'codon', ten: 'Cô đơn', mat: 'mat-codon', goi: ['loitute', 'guiloi', 'thala'], dap: 'Bạn không phải người duy nhất từng thấy cô đơn đâu.' },
     { id: 'khota', ten: 'Khó tả', mat: 'mat-khota', goi: ['tho', 'thala', 'domdom'], dap: 'Chưa gọi được tên cũng không sao.' }
@@ -16,7 +16,7 @@ var ND = {
     tho: { ten: 'Thở cùng Wisp', mota: 'Thở theo nhịp của bạn, ra dài hơn vào một chút. Chóng mặt hay khó chịu thì dừng nhé', phut: '1 đến 3 phút' },
     nhac: { ten: 'Nhạc rừng', mota: 'Khi đang ngồi yên an toàn, nhắm mắt nghe rừng, mưa hoặc suối', phut: 'tuỳ bạn' },
     thala: { ten: 'Viết rồi thả lá', mota: 'Viết điều bạn thấy an toàn khi viết ra, thả cho suối mang đi', phut: '2 phút' },
-    giacquan: { ten: 'Năm giác quan', mota: 'Tìm 5 thứ nhìn thấy, 4 thứ chạm được…', phut: '2 phút' },
+    dentroi: { ten: 'Thả đèn trời', mota: 'Gửi một điều mong lên trời, nhìn đèn bay xa', phut: '1 phút' },
     loitute: { ten: 'Đọc lời tử tế', mota: 'Những câu người ghé trước để lại', phut: '1 phút' },
     guiloi: { ten: 'Gửi lời tử tế', mota: 'Để lại một câu tử tế cho người ghé sau', phut: '1 phút' },
     domdom: { ten: 'Gom đom đóm', mota: 'Chạm nhẹ để đom đóm bay vào lọ', phut: '1 phút' },

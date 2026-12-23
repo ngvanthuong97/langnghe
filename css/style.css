@@ -94,12 +94,7 @@ h1,h2,p{margin:0}
 .bai-nut{text-align:left;padding:13px 15px;border-radius:16px;background:rgba(255,255,255,.1);display:flex;flex-direction:column;gap:2px}
 .bai-nut span{font-size:13.5px;color:#d5dfd0}.bai-nut.dang{background:#f3d58a;color:#2a2a14}.bai-nut.dang span{color:#4d4a2a}
 textarea{width:100%;font:inherit;font-size:17px;line-height:1.6;padding:16px;border-radius:18px;border:0;background:var(--giay);color:var(--muc);resize:none}
-.suoi{position:absolute;inset:0;overflow:hidden;background:linear-gradient(105deg,#2c5f63,#4a8f90 45%,#2f676c)}
-.suoi i{position:absolute;left:-40%;width:34%;height:3px;border-radius:3px;background:rgba(255,255,255,.32);animation:troi 9s linear infinite}@keyframes troi{to{transform:translateX(520%)}}
-.la-troi{position:absolute;left:50%;top:44%;width:min(330px,84vw);transform:translate(-50%,-50%) rotate(-4deg);transition:transform 11s cubic-bezier(.45,.05,.7,.6),opacity 11s cubic-bezier(.8,0,1,1);animation:none}
-.la-troi svg{width:100%;display:block;filter:drop-shadow(0 12px 14px rgba(8,30,32,.45))}
-.la-troi span{position:absolute;inset:22% 17% 18% 15%;display:grid;place-items:center;font:500 15px/1.35 var(--ch);color:#17331d;overflow:hidden;overflow-wrap:anywhere;text-align:center}
-.la-troi.di{transform:translate(90vw,-90%) rotate(24deg) scale(.55);opacity:0}
+.suoi{position:absolute;inset:0;overflow:hidden;background:#2f4f27}
 .so-lon{font:600 74px/1 var(--ch);color:#f3d58a}
 .cham{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
 .cham button{width:50px;height:50px;border-radius:50% 0 50% 50%;transform:rotate(-45deg);background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 2px rgba(255,255,255,.4);transition:background .3s}
@@ -121,7 +116,9 @@ textarea{width:100%;font:inherit;font-size:17px;line-height:1.6;padding:16px;bor
 .xem.gon{width:auto}.xem.gon button:not(:first-child){display:none}
 .xem button{background:var(--rung);color:#fff;border-radius:10px;padding:7px 8px;text-align:left}
 @media(max-height:640px){.hinh-lon{height:110px}.giua{gap:10px}}
-@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}.la-troi.di{transition-duration:.01ms}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 #ket .can-giup button{color:#7a4a12}
 .ket .hoi-them{margin-top:12px;font-weight:600;color:var(--rung)}.ket .lien{margin-top:10px}
 .chon-lai{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(28px + env(safe-area-inset-bottom));z-index:40;background:var(--giay);color:var(--rung);border-radius:999px;padding:12px 22px;min-height:48px;white-space:nowrap;box-shadow:0 8px 24px rgba(8,24,14,.35)}.chon-lai b{text-decoration:underline}
+.troi-dem{position:absolute;inset:0;background:linear-gradient(#0b1533,#1d2f5c 55%,#3b4a6b 82%,#1f3b2d)}.troi-dem canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.suoi canvas{position:absolute;inset:0;width:100%;height:100%}.suoi .chi-dan{color:#1f3b2d;text-shadow:0 0 8px #fff,0 0 8px #fff}

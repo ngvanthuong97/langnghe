@@ -50,7 +50,7 @@
     tho: '<circle cx="26" cy="26" r="19" fill="#d6e6c0"/><circle cx="26" cy="26" r="12" fill="#a9cc84"/><circle cx="26" cy="26" r="5.500" fill="#5a9142"/>',
     nhac: '<path d="M19 38V13l20-5v25" fill="none" stroke="#2d5240" stroke-width="4"/><circle cx="14" cy="38" r="6" fill="#5a9142"/><circle cx="34" cy="33" r="6" fill="#5a9142"/>',
     thala: '<path d="M7 24C16 6 36 6 45 17 37 35 18 38 7 24z" fill="#7bb055"/><path d="M8 24q18-7 36-7" stroke="#3f7434" stroke-width="2" fill="none"/><path d="M6 43q7-5 13 0t13 0 13 0" stroke="#5a9aa0" stroke-width="3" fill="none"/>',
-    giacquan: '<path d="M5 26q21-24 42 0-21 24-42 0z" fill="#fff" stroke="#2d5240" stroke-width="3"/><circle cx="26" cy="26" r="8" fill="#5a9142"/><circle cx="26" cy="26" r="3.500" fill="#1f3b2d"/>',
+    dentroi: '<rect width="52" height="52" rx="14" fill="#2d4a55"/><path d="M19 38C11 23 13 10 26 10s15 13 7 28z" fill="#ffb259"/><path d="M19 38h14" stroke="#7a4a22" stroke-width="3"/><circle cx="26" cy="33" r="4" fill="#fff1b0"/><circle cx="11" cy="13" r="1.800" fill="#fff"/><circle cx="42" cy="20" r="1.500" fill="#fff"/>',
     loitute: '<rect x="6" y="12" width="40" height="28" rx="5" fill="#f1dca6"/><path d="M7 15l19 14 19-14" fill="none" stroke="#a87b2c" stroke-width="3"/>',
     guiloi: '<path d="M26 44C4 28 8 10 18 10c5 0 8 4 8 7 0-3 3-7 8-7 10 0 14 18-8 34z" fill="#dc7060"/>',
     domdom: '<circle cx="26" cy="26" r="20" fill="#2d4a55"/><circle cx="18" cy="20" r="4" fill="#eaff9c"/><circle cx="34" cy="26" r="5" fill="#eaff9c"/><circle cx="23" cy="36" r="3" fill="#eaff9c"/>',
