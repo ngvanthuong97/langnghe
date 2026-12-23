@@ -1,4 +1,4 @@
-/* Lắng Nghe · âm thanh. Toàn bộ nhạc và tiếng động được tạo bằng Web Audio, không dùng file của ai nên không vướng bản quyền. */
+/* Lắng Nghe · âm thanh. Nhạc và tiếng động tạo bằng Web Audio, riêng bài nào có `tep` là file CC0 của dự án, nên không vướng bản quyền. */
 var Am = (function () {
   var ac = null, chinh, vang, nhacBus, bat = true, nho = false, dang = null;
   function mo() {
@@ -37,7 +37,8 @@ var Am = (function () {
   var N = { C3: 130.8, E3: 164.8, F3: 174.6, G3: 196, A3: 220, C4: 261.6, D4: 293.7, E4: 329.6, G4: 392, A4: 440, C5: 523.3, D5: 587.3, E5: 659.3, G5: 784 };
   // can: chỉnh để bốn bài cùng to khoảng -20 LUFS (đo 3 phút mỗi bài)
   var BAI = {
-    rung: { ten: 'Rừng sớm', mota: 'Chim hót và ba nốt của rừng', nen: [['lowpass', 420, .05]], ho: ['C3', 'A3', 'F3', 'G3'], cau: [['C4', 'E4', 'G4'], ['E4', 'D4', 'C4'], ['G4', 'A4', 'E4'], ['D4', 'E4', 'C4']], nhip: 1.15, phu: chim, dayPhu: 5 },
+    // tep: phát file thu sẵn thay vì tạo bằng code. Suối hạt do Bo sáng tác, giấy phép CC0 (-16 LUFS nên hạ can cho bằng các bài khác)
+    rung: { can: .7, ten: 'Suối hạt', mota: 'Sáo, ghi-ta, tiếng suối và chim', tep: 'assets/nhac/suoi-hat.mp3' },
     mua: { can: .86, ten: 'Mưa trên mái lá', mota: 'Mưa đều, đàn thưa', nen: [['highpass', 2600, .02], ['bandpass', 900, .055]], ho: ['A3', 'F3', 'C3', 'G3'], cau: [['E4', 'D4', 'C4'], ['C4', 'E4', 'G4'], ['A4', 'G4', 'E4']], nhip: 1.7, phu: null },
     dem: { ten: 'Đêm đom đóm', mota: 'Dế kêu và hộp nhạc nhỏ', nen: [['lowpass', 260, .06]], ho: ['C3', 'F3', 'A3', 'G3'], cau: [['E5', 'D5', 'C5'], ['C5', 'E5', 'G5'], ['G4', 'C5', 'D5']], nhip: 1.35, phu: de, dayPhu: 1.1 },
     suoi: { can: 1.11, ten: 'Suối Gương', mota: 'Nước chảy chậm qua đá', nen: [['bandpass', 520, .07], ['bandpass', 1500, .022]], ho: ['F3', 'C3', 'G3', 'A3'], cau: [['G4', 'E4', 'C4'], ['C4', 'D4', 'E4']], nhip: 2.1, phu: null, gon: 1 }
@@ -45,8 +46,21 @@ var Am = (function () {
   function dungNhac(nhanh) {
     if (!dang) return; var d = dang, t = ac.currentTime, g = d.g; dang = null; clearInterval(d.h); g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + (nhanh ? .4 : 1.6)); setTimeout(function () { d.n.forEach(function (x) { try { x.s.stop(); } catch (e) {} }); g.disconnect(); }, 2200);
   }
+  var tepBuf = {};
+  function choiTep(b, g, d) {   // phát lặp một file, bỏ khoảng lặng hai đầu do nén mp3 để không hở chỗ nối
+    function phat(buf) {
+      if (dang !== d) return;
+      var x = buf.getChannelData(0), a = 0, z = x.length - 1; while (a < z && Math.abs(x[a]) < .0005) a++; while (z > a && Math.abs(x[z]) < .0005) z--;
+      var s = ac.createBufferSource(); s.buffer = buf; s.loop = true; s.loopStart = a / buf.sampleRate; s.loopEnd = (z + 1) / buf.sampleRate; s.connect(g); s.start(0, s.loopStart); d.n.push({ s: s });
+    }
+    if (tepBuf[b.tep]) return phat(tepBuf[b.tep]);
+    fetch(b.tep).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (m) { return new Promise(function (ok, loi) { ac.decodeAudioData(m, ok, loi); }); })
+      .then(function (buf) { tepBuf[b.tep] = buf; g.gain.cancelScheduledValues(ac.currentTime); g.gain.setValueAtTime(0, ac.currentTime); g.gain.linearRampToValueAtTime(d.to, ac.currentTime + 2.5); phat(buf); })
+      .catch(function () { if (dang === d) dang = null; });
+  }
   function choiNhac(id, to) {
     if (!mo()) return; dungNhac(true); var b = BAI[id], g = ac.createGain(), t0 = ac.currentTime; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime((to || 1) * (b.can || 1), t0 + 2.5); g.connect(nhacBus);
+    if (b.tep) { dang = { g: g, n: [], id: id, to: (to || 1) * (b.can || 1) }; return choiTep(b, g, dang); }
     var ns = b.nen.map(function (x) { return nhieu(g, x[0], x[1], .7, x[2]); }), sau = t0 + .8, ho = 0, cau = 0, phu = t0 + 2;
     if (b.gon) ns.forEach(function (n, i) { var l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = .23 + i * .31; lg.gain.value = n.f.frequency.value * .35; l.connect(lg); lg.connect(n.f.frequency); l.start(); ns.push({ s: l }); });
     function len() {

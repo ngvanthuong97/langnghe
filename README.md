@@ -11,7 +11,7 @@ Trang tĩnh chạy trên GitHub Pages, dữ liệu chung nằm trong Google Shee
 | `js/engine.js` | Luật của cây. Sửa xong chạy `node tools/gop-gs.js` |
 | `js/tree.js` | Vẽ cây, ngày đêm, trang trí, thu hoạch |
 | `js/activities.js` | 10 cách giải toả |
-| `js/audio.js` | Toàn bộ nhạc và âm thanh, tạo bằng code nên không vướng bản quyền |
+| `js/audio.js` | Nhạc và âm thanh tạo bằng code; bài Suối hạt là file `assets/nhac/suoi-hat.mp3` (Bo sáng tác, CC0) |
 | `js/app.js`, `js/api.js` | Luồng hỏi đáp; gửi và nhận dữ liệu |
 | `apps-script/` | `Code.gs` để dán vào Google, `HUONG-DAN.md`; `khung.gs` là phần gốc trước khi chép luật vào |
 | `tools/` | `gop-gs.js` tạo lại Code.gs, `thu-gs.js` chạy thử Code.gs, `mo-phong.js` mô phỏng cây lớn, `thu-web.js` thử toàn bộ web, `ve-hinh/` dựng thân cây và đồ trang trí |
