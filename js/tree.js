@@ -298,6 +298,11 @@ var Cay = (function () {
   function toMan(p) { return { x: (OX + p.x * S) / dpr, y: (OY + p.y * S) / dpr }; }
   function loe(p, m, R, a) { sang.push({ x: p.x, y: p.y, R: R || 70, m: m, a: a || .8, t: 0, d: 1.6 }); }
 
+  function toa() {                          // cả cây ấm sáng lên khi nhận một lượt góp
+    loe({ x: 500, y: 470 }, '255,214,110', 560, .48); loe({ x: 500, y: 540 }, '255,244,190', 300, .28);
+    sang.slice(-2).forEach(function (z) { z.d = 2.8; }); if (!chay) ve();
+  }
+
   /* Diễn lại từng chuyện trên cây rồi chốt về trạng thái mới */
   function dien(ev, moiS, xong) {
     if (!s) { dat(moiS); return xong && xong([]); }
@@ -338,7 +343,7 @@ var Cay = (function () {
     S = cu[0]; OX = cu[1]; OY = cu[2]; capCu = 0; return c;
   }
   return {
-    khoiDong: khoiDong, dat: dat, dien: dien, tiep: tiep, dung: dung, chup: chup, hinh: hinh,
+    khoiDong: khoiDong, dat: dat, dien: dien, toa: toa, tiep: tiep, dung: dung, chup: chup, hinh: hinh,
     viTri: function (loai, i) { return toMan(P(loai === 'qua' ? quaCho[i] : la[i])); },
     datDem: function (v, ngay) { demDich = v ? 1 : 0; if (ngay) dem = demDich; }, laDem: function () { return demDich > .5; },
     lang: function (g) { ngheAn = g; }

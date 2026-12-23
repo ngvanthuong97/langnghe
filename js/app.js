@@ -31,7 +31,7 @@
   function hoi() {
     if (dangDien) return;
     ketDong(); luot = {}; var g = el('div', 'mats');
-    ND.camXuc.forEach(function (c) { var b = mat(c); b.onclick = function () { luot = { c: c }; gop(b.querySelector('img')); }; g.appendChild(b); });
+    ND.camXuc.forEach(function (c) { var b = mat(c); b.onclick = function () { luot = { c: c }; gop(); }; g.appendChild(b); });
     var ghi = el('p', 'nho ghi-chu'); ghi.append(Api.tuChoi() ? 'Bạn đã chọn không góp dữ liệu, cây sẽ không đổi. ' : Api.chung ? 'Câu trả lời được góp vào cây chung, không kèm tên bạn. ' : 'Câu trả lời chỉ nằm trên máy bạn. '); var a = el('a', '', 'Tìm hiểu thêm'); a.href = 'chinh-sach.html'; ghi.appendChild(a);
     moTo('Hôm nay bạn đang thấy thế nào?', 'Chọn khuôn mặt giống bạn nhất lúc này.', [g, lien('Mình chỉ muốn ngồi ngắm cây', ngam), ghi]);
   }
@@ -77,26 +77,12 @@
   function thoiLam() { choDong = null; dongMan(); goiY(); }            // bỏ giữa chừng thì cây không đổi
 
   /* ---------- 2. Cây nhận ngay, rồi mới hỏi có muốn giải toả ---------- */
-  function bay(img) {                       // từ khuôn mặt vừa chọn, một đốm sáng bay lên tán cây
-    var r = img && img.getBoundingClientRect();
-    return function () {
-      if (!r || !r.width || !document.body.animate || matchMedia('(prefers-reduced-motion:reduce)').matches) return Promise.resolve();
-      var x = r.left + r.width / 2, y = r.top + r.height / 2, dx = innerWidth / 2 - x, dy = innerHeight * .34 - y, cho = [];
-      for (var i = 0; i < 5; i++) (function (i) {      // đốm chính và bốn đốm nhỏ theo đuôi
-        var d = el('div', 'bay'), k = i ? .55 - i * .08 : 1, lech = i ? (i % 2 ? 1 : -1) * (8 + i * 5) : 0; d.style.left = x + 'px'; d.style.top = y + 'px'; document.body.appendChild(d);
-        function o(px, py, co, mo, moc) { return { transform: 'translate(calc(-50% + ' + px + 'px),calc(-50% + ' + py + 'px)) scale(' + co * k + ')', opacity: mo, offset: moc }; }
-        var a = d.animate([o(0, 0, .8, .9, 0), o(lech, -20, 1.4, 1, .16), o(dx * .45 - lech, dy * .5 - 60, 1, 1, .55), o(dx, dy, .7, 1, .88), o(dx, dy, 1.9, 0, 1)], { duration: 1500, delay: i * 70, easing: 'cubic-bezier(.35,.1,.65,.9)', fill: 'both' });
-        cho.push(new Promise(function (xong) { a.onfinish = a.oncancel = function () { d.remove(); xong(); }; }));
-      })(i);
-      return Promise.all(cho);
-    };
-  }
-  function gop(img) {
+  function gop() {
     if (dangDien) return;
-    var tot = luot.c.tot, L = luot, bayLen = bay(img);
+    var tot = luot.c.tot, L = luot;
     // muc, cach, sau: máy chủ vẫn đòi đủ trường nên gửi giá trị cố định
     var l = { truoc: L.c.id, muc: 3, cach: 'khong', sau: tot ? 'nhe' : 'vay', ket: tot ? 'tot' : 'xau' };
-    var toi = bayLen(); phu.hidden = true; day.classList.add('an'); dangDien = true; Cay.lang(3); if (window.Am) Am.mo();
+    var toi = new Promise(function (r) { setTimeout(r, 900); }); Cay.toa(); phu.hidden = true; day.classList.add('an'); dangDien = true; Cay.lang(3); if (window.Am) Am.mo();
     baoTin('Cây đang đón năng lượng của bạn…');
     function xong(dau, chu) { dangDien = false; baoTin(''); hienGop(L, dau, chu); }
     Promise.all([Api.gop(l), toi]).then(function (a) {
