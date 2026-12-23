@@ -159,8 +159,8 @@ var Cach = (function () {
     for (i = 0; i < 40; i++) lap.push({ z: .12 + r() * .8, x: r() * 1.6 - .8, p: r() * 6.28, v: 1.5 + r() * 2.5 });
     var cum = [], ca = [], con = [];
     for (i = 0; i < 16; i++) cum.push({ z: i / 16 * .85 + r() * .04, b: i % 2 ? 1 : -1, lech: .12 + r() * .35, mau: ['#f7a8bd', '#fff6dc', '#ffd257', '#c9a8f0', '#ff9a76'][(r() * 5) | 0], n: 5 + (r() * 5 | 0), p: r() * 6 });
-    for (i = 0; i < 6; i++) ca.push({ z: .08 + i * .11 + r() * .06, x: r() * 1.1 - .55, p: r() * 6.28, v: .35 + r() * .35, mau: ['#f08a3c', '#f4f0e6', '#e8623a', '#f2b23e'][i % 4] });
-    [['buom', .24, .66, '#ffb347'], ['buom', .76, .52, '#b9a2f5'], ['buom', .62, .74, '#fff1a8'], ['chuon', .34, .55, '#5fd0d8'], ['chuon', .7, .64, '#f07b6a']].forEach(function (c) { con.push({ loai: c[0], x: c[1], y: c[2], mau: c[3], p: r() * 6.28 }); });
+    for (i = 0; i < 2; i++) ca.push({ z: .38 + i * .2, x: i ? .4 : -.4, p: r() * 6.28, v: .35 + r() * .35, mau: ['#f08a3c', '#f4f0e6', '#e8623a', '#f2b23e'][i % 4] });
+    [['buom', .2, .6, '#ffb347'], ['chuon', .86, .54, '#5fd0d8']].forEach(function (c) { con.push({ loai: c[0], x: c[1], y: c[2], mau: c[3], p: r() * 6.28 }); });
     cum.sort(function (a, c) { return c.z - a.z; });
     function veCa(o, t) {
       var z = o.z + Math.sin(t * o.v * .5 + o.p) * .05, x = giua(z) + (o.x + Math.sin(t * o.v + o.p) * .25) * nua(z), y = Y(z), s = (1 - z * .82) * b.w / 390;
@@ -168,7 +168,7 @@ var Cach = (function () {
       var vay = Math.sin(t * 7 * o.v + o.p) * 6;
       g.save(); g.translate(x, y); g.rotate(huong); g.scale(s, s * .8);
       g.fillStyle = 'rgba(6,34,38,.3)'; g.beginPath(); g.ellipse(2, 16, 24, 7, 0, 0, 7); g.fill();
-      g.globalAlpha = .82; g.fillStyle = o.mau;
+      g.globalAlpha = .55; g.fillStyle = o.mau;
       g.beginPath(); g.moveTo(27, 0); g.quadraticCurveTo(10, -13, -16, -3); g.lineTo(-33, -11 + vay); g.quadraticCurveTo(-27, vay * .7, -33, 11 + vay); g.lineTo(-16, 3); g.quadraticCurveTo(10, 13, 27, 0); g.fill();
       g.beginPath(); g.moveTo(6, -7); g.lineTo(-4, -18); g.lineTo(-6, -6); g.moveTo(6, 7); g.lineTo(-4, 18); g.lineTo(-6, 6); g.fill();
       g.fillStyle = o.mau === '#f4f0e6' ? '#e8623a' : 'rgba(255,245,220,.75)'; g.beginPath(); g.ellipse(2, 0, 9, 4, 0, 0, 7); g.fill();
