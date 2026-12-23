@@ -3,7 +3,7 @@
 var Cay = (function () {
   var W = 1000, DAT = 1000;                 // thế giới rộng 1000, mặt đất ở y = 1000
   var NGA = { x: 500, y: 640 };             // chạc cây: tán lớn dần quanh điểm này
-  var CAP = { 1: { tan: .9, than: .8 }, 2: { tan: .96, than: .95 }, 3: { tan: 1.02, than: 1.12 }, 4: { tan: 1.05, than: 1.32 } };
+  var CAP = { 1: { tan: .84, than: .8, la: .78 }, 2: { tan: .9, than: .95, la: .9 }, 3: { tan: .94, than: 1.12, la: 1.02 }, 4: { tan: .96, than: 1.32, la: 1.1 } };
   var ANH = {
     rung: 'assets/rung.webp', tibo: 'assets/tibo-cuoi.webp', tiboNghe: 'assets/tibo-nghe.webp', tiboChi: 'assets/tibo-chi.webp',
     wisp: 'assets/wisp-chao.webp', wispNgu: 'assets/wisp-ngu.webp', wispAn: 'assets/wisp-an.webp',
@@ -126,9 +126,14 @@ var Cay = (function () {
     for (y = 2; y < 200; y += 3) for (x = 2; x < 248; x += 3) if (d[(y * 250 + x) * 4 + 3] > 230) nut.push({ x: x * 4, y: y * 4, cha: null, t: 0 });
     return nut;
   }
+  function coLa(i) { return !s || s.la[i] !== '0'; }
+  function coQua(i) { return !!s && s.qua[i] !== '0'; }
+  function dauCanh() { var k = '', i; for (i = 0; i < 168; i++) k += coLa(i) ? 1 : 0; for (i = 0; i < 24; i++) k += coQua(i) ? 1 : 0; return k; }   // đổi chỗ lá, quả thì vẽ lại cành
   function veCanhCon(g, cp, noi) {
     var nut = go(cp), cho = LuatCay.soCho(cp), dich = [], nhanh = [], i;
-    la.forEach(function (l, h) { if (h < cho) dich.push(noi(l)); });
+    la.forEach(function (l, h) { if (h < cho && coLa(h)) dich.push(noi(l)); });
+    quaCho.forEach(function (q, i) { if (!coQua(i)) return; var p = noi(q); dich.push({ x: p.x, y: p.y - 42 }); });
+    (TANG[cp] || []).forEach(function (t) { dich.push({ x: t[0], y: t[1] }); });
     if (!nut.length) return;
     dich.forEach(function (p) { var m = 1e9; nut.forEach(function (n) { m = Math.min(m, Math.hypot(n.x - p.x, n.y - p.y)); }); p.xa = m; });
     dich.sort(function (a, b) { return a.xa - b.xa; });
@@ -140,19 +145,43 @@ var Cay = (function () {
       for (var k = 1; k <= 8; k++) { var t = k / 8, u = 1 - t; nut.push({ x: u * u * a.x + 2 * u * t * mx + t * t * p.x, y: u * u * a.y + 2 * u * t * my + t * t * p.y, cha: o, t: t }); }
     });
     for (i = nhanh.length - 1; i >= 0; i--) if (nhanh[i].cha) nhanh[i].cha.tai += nhanh[i].tai;
-    nhanh.forEach(function (o) { o.r = Math.min(13, 2.2 + 3 * Math.sqrt(o.tai)); if (o.cha) o.r = Math.min(o.r, o.cha.r + (1.8 - o.cha.r) * o.t); });
+    nhanh.forEach(function (o) { o.r = Math.min(13, 3 + 3 * Math.sqrt(o.tai)); if (o.cha) o.r = Math.min(o.r, o.cha.r + (2.8 - o.cha.r) * o.t); });
     g.lineCap = 'round';
     [['#4b3220', 1.4, 0], ['#7b5638', 0, 0], ['rgba(190,146,100,.75)', -1, 1]].forEach(function (lop) {
       g.strokeStyle = lop[0];
       nhanh.forEach(function (o) {
         var tr = o.a, k;
         for (k = 1; k <= 10; k++) {
-          var t = k / 10, u = 1 - t, q = { x: u * u * o.a.x + 2 * u * t * o.m.x + t * t * o.b.x, y: u * u * o.a.y + 2 * u * t * o.m.y + t * t * o.b.y }, R = o.r + (1.8 - o.r) * t;
+          var t = k / 10, u = 1 - t, q = { x: u * u * o.a.x + 2 * u * t * o.m.x + t * t * o.b.x, y: u * u * o.a.y + 2 * u * t * o.m.y + t * t * o.b.y }, R = o.r + (2.8 - o.r) * t;
           g.lineWidth = lop[2] ? R * .28 : R + lop[1]; var lx = lop[2] ? -R * .2 : 0;
           g.beginPath(); g.moveTo(tr.x + lx, tr.y + lx); g.lineTo(q.x + lx, q.y + lx); g.stroke(); tr = q;
         }
       });
     });
+  }
+
+  var TANG = {
+    3: [[455, 165], [560, 170], [180, 560], [825, 555]],
+    4: [[430, 135], [520, 115], [610, 140], [330, 170], [695, 175], [120, 575], [190, 640], [285, 665], [880, 565], [815, 635], [720, 668], [105, 700], [205, 728], [890, 700], [805, 732]]
+  };
+  function chumLa(g, x, y, n, R, r, to) {
+    for (var i = 0; i < n; i++) {
+      var a = i * 2.4 + r() * .8, d = Math.sqrt((i + .5) / n) * R, px = x + Math.cos(a) * d, py = y + Math.sin(a) * d * .7, ten = '3' + (i % 3) + (py < y ? 2 : i % 2), c = la_sp[ten], k = (.38 + r() * .1) * to;
+      g.save(); g.translate(px, py); g.rotate(Math.atan2(py - y - 14, px - x) + (r() - .5) * .7); g.scale(k, k); g.drawImage(i % 3 ? c : toi(c, ten), -c.width / 2, -c.height / 2); g.restore();
+    }
+  }
+  function veChum(g, cp, noi) {
+    var r = rng(77), leaves = [], cho = LuatCay.soCho(cp), da = [];
+    la.forEach(function (l, h) { if (h < cho) leaves.push(noi(l)); });
+    // đầu cành gỗ nào còn trơ (xa mọi chỗ lá) thì mọc một chùm nhỏ
+    go(cp).filter(function (n) { return n.y < 640 && (Math.abs(n.x - 500) > 120 || n.y < 420); })
+      .sort(function (a, b) { return Math.hypot(b.x - 500, b.y - 620) - Math.hypot(a.x - 500, a.y - 620); })
+      .forEach(function (n) {
+        var gan = da.some(function (p) { return Math.hypot(p.x - n.x, p.y - n.y) < 58; }); if (gan) return;
+        var co = leaves.filter(function (p) { return Math.hypot(p.x - n.x, p.y - n.y) < 34; }).length; if (co > 1) return;
+        da.push(n); chumLa(g, n.x, n.y, 4, 24, r, CAP[cp].la);
+      });
+    (TANG[cp] || []).forEach(function (p) { chumLa(g, p[0], p[1], 11, 56, r, CAP[cp].la); });
   }
 
   /* ---------- thân, cành, rễ: vẽ một lần cho mỗi cấp cây ---------- */
@@ -164,6 +193,7 @@ var Cay = (function () {
     function noi(p) { return { x: NGA.x + (p.x - NGA.x) * tn, y: NGA.y + (p.y - NGA.y) * tn }; }
     veCanhCon(g, cp, noi);
     if (hinh['than' + cp]) g.drawImage(hinh['than' + cp], 0, 0, 1000, 1040);
+    veChum(g, cp, noi);
     // rêu và cỏ quanh gốc
     for (i = 0; i < 150; i++) {
       var a = r(), x = 500 + (r() < .5 ? -1 : 1) * Math.pow(a, .8) * 74 * th, y2 = 994 - Math.pow(r(), 2.1) * 120; if (cp >= 3 && Math.abs(x - 500) < 46) continue;
@@ -254,7 +284,7 @@ var Cay = (function () {
   }
   function veLa(g, i, t) {
     var st = mauLa(i); if (!st) return;
-    var l = la[i], p = P(l), gio = Math.sin(t * .9 + p.x * .008) * .5 + Math.sin(t * 1.7 + l.pha) * .5, a = l.goc + gio * (giam ? .01 : .05), k = l.to * (st === 4 ? .8 : 1) * .5, hu = null;
+    var l = la[i], p = P(l), gio = Math.sin(t * .9 + p.x * .008) * .5 + Math.sin(t * 1.7 + l.pha) * .5, a = l.goc + gio * (giam ? .01 : .05), k = l.to * (st === 4 ? .8 : 1) * .5 * CAP[cap()].la, hu = null;
     for (var z = 0; z < hieu.length; z++) if (hieu[z].i === i && hieu[z].loai === 'la') hu = hieu[z];
     if (hu) k *= 1 + Math.sin(Math.min(1, hu.t / .7) * Math.PI) * .35;
     var c = la_sp[st + '' + l.kieu + l.sac];
@@ -269,7 +299,8 @@ var Cay = (function () {
   }
   function canhGioi(g, t, chup) {
     var i, cho = LuatCay.soCho(cap());
-    if (cap() !== capCu || !bongCanh) { bongCanh = veThan(cap()); capCu = cap(); }
+    var dau = cap() + dauCanh();
+    if (dau !== capCu || !bongCanh) { bongCanh = veThan(cap()); capCu = dau; }
     if (mocHien >= 5) veSuoi(g, t);
     g.drawImage(bongCanh, 0, 0, W, 1080);
     for (i = 0; i < cho; i++) if (la[i].sau) veLa(g, i, t);
