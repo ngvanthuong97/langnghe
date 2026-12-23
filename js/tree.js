@@ -133,7 +133,7 @@ var Cay = (function () {
     var nut = go(cp), cho = LuatCay.soCho(cp), dich = [], nhanh = [], i;
     la.forEach(function (l, h) { if (h < cho && coLa(h)) dich.push(noi(l)); });
     quaCho.forEach(function (q, i) { if (!coQua(i)) return; var p = noi(q); dich.push({ x: p.x, y: p.y - 42 }); });
-    (TANG[cp] || []).forEach(function (t) { dich.push({ x: t[0], y: t[1] }); });
+    (TANG[cp] || []).concat(LOT[cp] || []).forEach(function (t) { dich.push({ x: t[0], y: t[1] }); });
     if (!nut.length) return;
     dich.forEach(function (p) { var m = 1e9; nut.forEach(function (n) { m = Math.min(m, Math.hypot(n.x - p.x, n.y - p.y)); }); p.xa = m; });
     dich.sort(function (a, b) { return a.xa - b.xa; });
@@ -164,6 +164,10 @@ var Cay = (function () {
     3: [[455, 165], [560, 170], [180, 560], [825, 555]],
     4: [[430, 135], [520, 115], [610, 140], [330, 170], [695, 175], [120, 575], [190, 640], [285, 665], [880, 565], [815, 635], [720, 668], [105, 700], [205, 728], [890, 700], [805, 732]]
   };
+  var LOT = { 2: [[300, 700], [400, 720], [600, 715], [700, 695], [200, 685], [805, 680], [500, 645], [460, 745], [545, 740]] };
+  LOT[3] = LOT[2].concat([[315, 760], [690, 755], [395, 780], [605, 775], [150, 720], [855, 715], [500, 705], [240, 740], [760, 735]]);
+  LOT[4] = LOT[3].concat([[105, 760], [895, 755], [210, 795], [790, 790], [300, 815], [700, 810], [440, 790], [565, 785], [130, 805], [870, 800]]);
+  function veLot(g, cp) { var r = rng(55); (LOT[cp] || []).forEach(function (p) { chumLa(g, p[0], p[1], cp === 2 ? 10 : 13, cp === 2 ? 55 : 66, r, CAP[cp].la); }); }
   function chumLa(g, x, y, n, R, r, to) {
     for (var i = 0; i < n; i++) {
       var a = i * 2.4 + r() * .8, d = Math.sqrt((i + .5) / n) * R, px = x + Math.cos(a) * d, py = y + Math.sin(a) * d * .7, ten = '3' + (i % 3) + (py < y ? 2 : i % 2), c = la_sp[ten], k = (.38 + r() * .1) * to;
@@ -192,6 +196,7 @@ var Cay = (function () {
     g.save(); g.translate(0, 1004 * .84); g.scale(1, .16); g.fillStyle = bong; g.translate(0, 0); g.fillRect(100, 600, 800, 800); g.restore();
     function noi(p) { return { x: NGA.x + (p.x - NGA.x) * tn, y: NGA.y + (p.y - NGA.y) * tn }; }
     veCanhCon(g, cp, noi);
+    veLot(g, cp);
     if (hinh['than' + cp]) g.drawImage(hinh['than' + cp], 0, 0, 1000, 1040);
     veChum(g, cp, noi);
     // rêu và cỏ quanh gốc
