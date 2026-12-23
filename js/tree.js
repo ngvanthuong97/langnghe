@@ -238,9 +238,9 @@ var Cay = (function () {
     if (hinh.du) g.drawImage(hinh.du, -47, L - 19, 94, 31); g.restore();
     bong(g, 142, 1038, 82, 9); if (hinh.ban) g.drawImage(hinh.ban, 62, 948, 162, 92);
   }
-  function veSuoi(g, t) {                   // Suối Gương thu nhỏ và cây cầu
+  function veSuoi(g, t) {                   // Hồ Gương ngay trước mặt người xem
     var i, r = rng(12);
-    g.save(); g.translate(690, 1094);
+    g.save(); g.translate(500, 1132); g.scale(1.18, 1.75);
     function ao(k) { g.beginPath(); g.moveTo(-330 * k, 4); g.bezierCurveTo(-250 * k, -30 * k, -90 * k, -20 * k, 10, -30 * k); g.bezierCurveTo(130 * k, -40 * k, 250 * k, -24 * k, 330 * k, 0); g.bezierCurveTo(260 * k, 34 * k, 120 * k, 26 * k, 10, 36 * k); g.bezierCurveTo(-110 * k, 44 * k, -260 * k, 30 * k, -330 * k, 4); g.closePath(); }
     g.fillStyle = 'rgba(38,58,30,.55)'; ao(1.06); g.fill(); g.fillStyle = 'rgba(96,82,54,.9)'; ao(1.025); g.fill();
     var c = g.createLinearGradient(0, -34, 0, 40); c.addColorStop(0, '#d7ecd9'); c.addColorStop(.45, '#8cc3bd'); c.addColorStop(1, '#3f7f86'); g.fillStyle = c; ao(1); g.fill();
@@ -249,7 +249,7 @@ var Cay = (function () {
     g.restore(); g.globalAlpha = 1;
     for (i = 0; i < 26; i++) { var u = r() * 6.28, X = Math.cos(u) * 330, Y = Math.sin(u) * 33, R = 5 + r() * 10; g.fillStyle = ['#8f8a78', '#a7a18c', '#767264'][i % 3]; g.beginPath(); g.ellipse(X, Y, R, R * .62, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,240,.22)'; g.beginPath(); g.ellipse(X + R * .2, Y - R * .2, R * .5, R * .22, 0, 0, 7); g.fill(); }
     for (i = 0; i < 70; i++) { var v = r() * 6.28, gx = Math.cos(v) * 338, gy = Math.sin(v) * 36 + 2, h = 10 + r() * 26; g.strokeStyle = ['#5f8a3e', '#77a04a', '#456e33'][i % 3]; g.lineWidth = 1.6; g.beginPath(); g.moveTo(gx, gy); g.quadraticCurveTo(gx, gy - h * .6, gx + (r() - .5) * 18, gy - h); g.stroke(); }
-    if (hinh.cau) g.drawImage(hinh.cau, -56, -72, 232, 85); g.restore();
+    g.restore();
   }
   var GIO = { x: 372, y: 1040 };
   function veGio(g) {
@@ -315,7 +315,6 @@ var Cay = (function () {
     var i, cho = LuatCay.soCho(cap());
     var dau = cap() + dauCanh();
     if (dau !== capCu || !bongCanh) { bongCanh = veThan(cap()); capCu = dau; }
-    if (mocHien >= 5) veSuoi(g, t);
     g.drawImage(bongCanh, 0, 0, W, 1080);
     for (i = 0; i < cho; i++) if (la[i].sau) veLa(g, i, t);
     if (mocHien >= 1) veDen(g, t);
@@ -323,6 +322,7 @@ var Cay = (function () {
     if (cap() === 4) veHoa(g);       // cổ thụ nở hoa, dấu riêng của cấp 4
     for (i = 0; i < 24; i++) veQua(g, i, t);
     if (mocHien >= 3) veXichDu(g, t);
+    if (mocHien >= 5) veSuoi(g, t);
     var an = thoai || {};
     nhanVat(g, ngheAn > 0 ? 'tiboNghe' : (an.tibo || 'tibo'), 268, 1050, ngheAn > 0 ? 178 : 214, false, t, 0);
     veGio(g);
