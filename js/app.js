@@ -66,14 +66,14 @@
 
   /* ---------- 4. Làm ---------- */
   function lam(id) {
-    phu.hidden = true; ket.hidden = true; day.classList.add('an'); Am.mo(); Cay.dung();
+    phu.hidden = true; ket.hidden = true; day.classList.add('an'); Am.mo(); Am.nen(false); Cay.dung();
     var dau = el('div', 'man-dau'), nh = el('div', 'man-nut'), am = nutAm(), g = el('button', '', 'Cần người giúp'), san = el('div', 'san'); g.type = 'button'; g.onclick = function () { giup(); };
     nh.append(am, g, nutThoi()); dau.append(el('h2', '', ND.cach[id].ten), nh); man.replaceChildren(san, dau); man.hidden = false; var xongRoi = false;
     function ket1() { dongMan(); xongCach(); }
     donDep = Cach[id](san, function () { if (xongRoi) return; xongRoi = true; if (phu.hidden) ket1(); else choDong = ket1; }, loi, function () { giup(); }) || function () {};
   }
   function nutThoi() { var b = el('button', '', 'Dừng lại'); b.type = 'button'; b.onclick = thoiLam; return b; }
-  function dongMan() { if (donDep) { donDep(); donDep = null; } man.hidden = true; man.replaceChildren(); Cay.tiep(); }
+  function dongMan() { if (donDep) { donDep(); donDep = null; } man.hidden = true; man.replaceChildren(); Am.nen(true); Cay.tiep(); }
   function thoiLam() { choDong = null; dongMan(); goiY(); }            // bỏ giữa chừng thì cây không đổi
 
   /* ---------- 2. Cây nhận ngay, rồi mới hỏi có muốn giải toả ---------- */
@@ -179,7 +179,11 @@
 
   /* ---------- Âm thanh, ngày đêm ---------- */
   function veAm() { var v = Am.bat(); document.querySelectorAll('.nut-am').forEach(function (b) { b.classList.toggle('tat', !v); b.setAttribute('aria-pressed', v); b.setAttribute('aria-label', v ? 'Tắt tiếng' : 'Bật tiếng'); }); Api.ghi('am', v); }
-  function doiAm() { Am.bat(!Am.bat()); dispatchEvent(new Event('ln-am')); }
+  // chạm loa khi chưa có tiếng nào thì là để nghe, không phải để tắt
+  function doiAm() { if (Am.bat() && !Am.daKhoi()) return Am.batNen(); Am.bat(!Am.bat()); if (Am.bat()) Am.batNen(); dispatchEvent(new Event('ln-am')); }
+  function chamDau(e) { if (e.target.closest && e.target.closest('.nut-am')) return; if (Am.bat()) Am.batNen(); }
+  ['click', 'touchend', 'keydown'].forEach(function (k) { addEventListener(k, chamDau); });
+  document.addEventListener('visibilitychange', function () { document.hidden ? Am.nghi() : Am.thuc(); });
   function nutAm() { var b = $('nut-am').cloneNode(true); b.removeAttribute('id'); b.onclick = doiAm; return b; }
   $('nut-am').onclick = doiAm; addEventListener('ln-am', veAm);
   function gio(ngayLap) { if (XEM && gio.khoa) return; var h = new Date().getHours() + new Date().getMinutes() / 60; Cay.datDem(h >= 18.25 || h < 5.5, ngayLap); Cay.datNgu(h >= 22 || h < 6); }
@@ -201,7 +205,7 @@
   }
 
   /* ---------- Bắt đầu ---------- */
-  Am.bat(Api.doc('am', true)); Am.nhacNho(Api.doc('nho', false)); veAm();
+  Am.bat(Api.doc('am', true)); Am.nhacNho(Api.doc('nho', false)); veAm(); if (Am.bat()) Am.taiNen();
   function tai() { return Api.layCay().then(function (r) { loi = r.loi || []; if (dangDien) return r; cay = r.cay; Cay.dat(cay); viet(); return r; }); }
   Promise.all([Cay.khoiDong($('canh')), tai()]).then(function (a) {
     gio(true); $('cho').classList.add('xong'); setTimeout(function () { $('cho').remove(); }, 700); if (XEM) bangXem();

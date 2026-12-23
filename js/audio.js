@@ -4,6 +4,8 @@ var Am = (function () {
   function mo() {
     if (ac) { if (ac.state !== 'running') ac.resume(); return ac; }
     var A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
+    // iPhone để im lặng thì tắt luôn Web Audio; 'playback' cho phát như app nghe nhạc (iOS 16.4 trở lên), muốn tắt thì bấm nút loa
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
     ac = new A(); chinh = ac.createGain(); chinh.gain.value = bat ? .9 : 0;
     var nen = ac.createDynamicsCompressor(); chinh.connect(nen); nen.connect(ac.destination);
     var n = ac.sampleRate * 3.2, ir = ac.createBuffer(2, n, ac.sampleRate);
@@ -47,20 +49,34 @@ var Am = (function () {
     if (!dang) return; var d = dang, t = ac.currentTime, g = d.g; dang = null; clearInterval(d.h); g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + (nhanh ? .4 : 1.6)); setTimeout(function () { d.n.forEach(function (x) { try { x.s.stop(); } catch (e) {} }); g.disconnect(); }, 2200);
   }
   var tepBuf = {};
-  function choiTep(b, g, d) {   // phát lặp một file, bỏ khoảng lặng hai đầu do nén mp3 để không hở chỗ nối
-    function phat(buf) {
-      if (dang !== d) return;
+  var thoBuf = {};
+  function taiTep(tep) { return thoBuf[tep] || (thoBuf[tep] = fetch(tep).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(function (e) { delete thoBuf[tep]; throw e; })); }
+  function giaiTep(tep) {
+    if (tepBuf[tep]) return Promise.resolve(tepBuf[tep]);
+    return taiTep(tep).then(function (m) { return new Promise(function (ok, loi) { ac.decodeAudioData(m.slice(0), ok, loi); }); }).then(function (buf) { tepBuf[tep] = buf; return buf; });
+  }
+  function lap(buf, g) {   // phát lặp, bỏ khoảng lặng hai đầu do nén mp3 để không hở chỗ nối
       var x = buf.getChannelData(0), a = 0, z = x.length - 1; while (a < z && Math.abs(x[a]) < .0005) a++; while (z > a && Math.abs(x[z]) < .0005) z--;
-      var s = ac.createBufferSource(); s.buffer = buf; s.loop = true; s.loopStart = a / buf.sampleRate; s.loopEnd = (z + 1) / buf.sampleRate; s.connect(g); s.start(0, s.loopStart); d.n.push({ s: s });
-    }
+      var s = ac.createBufferSource(); s.buffer = buf; s.loop = true; s.loopStart = a / buf.sampleRate; s.loopEnd = (z + 1) / buf.sampleRate; s.connect(g); s.start(0, s.loopStart); return s;
+  }
+  function choiTep(b, g, d) {
+    function phat(buf) { if (dang === d) d.n.push({ s: lap(buf, g) }); }
     if (tepBuf[b.tep]) return phat(tepBuf[b.tep]);
-    fetch(b.tep).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (m) { return new Promise(function (ok, loi) { ac.decodeAudioData(m, ok, loi); }); })
-      .then(function (buf) { tepBuf[b.tep] = buf; g.gain.cancelScheduledValues(ac.currentTime); g.gain.setValueAtTime(0, ac.currentTime); g.gain.linearRampToValueAtTime(d.to, ac.currentTime + 2.5); phat(buf); })
-      .catch(function () { if (dang === d) dang = null; });
+    giaiTep(b.tep).then(function (buf) { g.gain.cancelScheduledValues(ac.currentTime); g.gain.setValueAtTime(0, ac.currentTime); g.gain.linearRampToValueAtTime(d.to, ac.currentTime + 2.5); phat(buf); })
+      .catch(function () { if (dang === d) { dang = null; veNen(); } });
+  }
+  // Nhạc nền ở màn cây. Điện thoại chỉ cho phát tiếng sau cú chạm đầu tiên
+  var NEN = 'assets/nhac/suoi-hat.mp3', nenG = null, nenMuon = true, nenKhoi = false;
+  function mucNen() { return nenMuon && !dang ? .4 : 0; }
+  function veNen() { if (!nenG) return; var t = ac.currentTime; nenG.gain.cancelScheduledValues(t); nenG.gain.setValueAtTime(nenG.gain.value, t); nenG.gain.linearRampToValueAtTime(mucNen(), t + 1.2); }
+  function batNen() {
+    if (!mo()) return; nenKhoi = true; if (nenG) return;
+    var g = nenG = ac.createGain(); g.gain.value = 0; g.connect(nhacBus);
+    giaiTep(NEN).then(function (buf) { lap(buf, g); veNen(); }).catch(function () { if (nenG === g) nenG = null; });
   }
   function choiNhac(id, to) {
     if (!mo()) return; dungNhac(true); var b = BAI[id], g = ac.createGain(), t0 = ac.currentTime; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime((to || 1) * (b.can || 1), t0 + 2.5); g.connect(nhacBus);
-    if (b.tep) { dang = { g: g, n: [], id: id, to: (to || 1) * (b.can || 1) }; return choiTep(b, g, dang); }
+    if (b.tep) { dang = { g: g, n: [], id: id, to: (to || 1) * (b.can || 1) }; veNen(); return choiTep(b, g, dang); }
     var ns = b.nen.map(function (x) { return nhieu(g, x[0], x[1], .7, x[2]); }), sau = t0 + .8, ho = 0, cau = 0, phu = t0 + 2;
     if (b.gon) ns.forEach(function (n, i) { var l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = .23 + i * .31; lg.gain.value = n.f.frequency.value * .35; l.connect(lg); lg.connect(n.f.frequency); l.start(); ns.push({ s: l }); });
     function len() {
@@ -73,10 +89,12 @@ var Am = (function () {
       }
       if (b.phu && phu < ac.currentTime + 1) { b.phu(Math.max(phu, ac.currentTime), g); phu = Math.max(phu, ac.currentTime) + b.dayPhu * (.5 + Math.random()); }
     }
-    len(); dang = { g: g, n: ns, h: setInterval(len, 500), id: id };
+    len(); dang = { g: g, n: ns, h: setInterval(len, 500), id: id }; veNen();
   }
   return {
-    BAI: BAI, mo: mo, choiNhac: choiNhac, dungNhac: function (n) { if (ac) dungNhac(n); }, dangChoi: function () { return dang && dang.id; },
+    BAI: BAI, mo: mo, choiNhac: choiNhac, dungNhac: function (n) { if (ac) { dungNhac(n); veNen(); } },
+    batNen: batNen, taiNen: function () { taiTep(NEN).catch(function () {}); }, nen: function (v) { nenMuon = v; veNen(); }, daKhoi: function () { return nenKhoi; }, mucNen: function () { return nenG ? mucNen() : 0; },
+    nghi: function () { if (ac) ac.suspend(); }, thuc: function () { if (ac) mo(); }, dangChoi: function () { return dang && dang.id; },
     bat: function (v) { if (v === undefined) return bat; bat = v; if (ac) chinh.gain.linearRampToValueAtTime(v ? .9 : 0, ac.currentTime + .2); },
     nhacNho: function (v) { if (v === undefined) return nho; nho = v; if (ac) nhacBus.gain.linearRampToValueAtTime(v ? .45 : 1, ac.currentTime + .3); },
     bo: function (manh) { if (!mo()) return; var t = ac.currentTime; tiengNgan(1100 + Math.random() * 500, .09, .55 * manh); not(105 + Math.random() * 20, t, .16, .55 * manh, 'triangle', null, 500); },
