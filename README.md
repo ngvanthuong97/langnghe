@@ -23,7 +23,7 @@ Thêm `?xem=1` vào địa chỉ để có bảng thử: lượt nhẹ hơn, lư
 Hình nhân vật và cảnh nằm trong `assets/`, giữ nguyên tên file là web tự dùng hình mới. Thân cây (`than-1` đến `than-4`) phải là khung 1000x1040, cành đi đúng bảng `DANG` trong `js/tree.js` để lá không lơ lửng. Dựng lại bằng `tools/ve-hinh`: `python3 cay.py 1,2,3,4 1.4`, `python3 do.py`, `python3 xuat.py` (cần numpy, numba, pillow).
 
 ## Luật của cây
-Lượt kể nào cũng nuôi quả. Góp niềm vui, bình yên thì thêm lá xanh; góp cảm xúc nặng thì cây giữ giùm một chiếc lá vàng, ba ngày sau tự xanh lại. Không có lá rụng hay quả hư vì ai đó đang buồn. Các con số nằm trong tab `CauHinh` của Sheet.
+Lượt kể nào cũng nuôi quả. Góp niềm vui, bình yên thì thêm lá xanh; cây có sẵn lá xanh lẫn vàng, góp cảm xúc nặng thì một lá vàng rụng xuống gốc rồi tan (chỉ là phần hình, dữ liệu cây không đổi). Không có lá rụng hay quả hư vì ai đó đang buồn. Các con số nằm trong tab `CauHinh` của Sheet.
 
 ## Chạy thử trên máy
 ```

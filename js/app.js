@@ -82,28 +82,30 @@
     var tot = luot.c.tot, L = luot;
     // muc, cach, sau: máy chủ vẫn đòi đủ trường nên gửi giá trị cố định
     var l = { truoc: L.c.id, muc: 3, cach: 'khong', sau: tot ? 'nhe' : 'vay', ket: tot ? 'tot' : 'xau' };
-    var toi = new Promise(function (r) { setTimeout(r, 900); }); Cay.toa(); phu.hidden = true; day.classList.add('an'); dangDien = true; Cay.lang(3); if (window.Am) Am.mo();
+    function cho(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+    // cây sáng lên; góp điều nặng thì sau đó một lá vàng rụng, chờ lá chạm đất rồi mới hiện thẻ
+    var toi = cho(900).then(function () { if (tot) return; Cay.rung(); return cho(2900); }); Cay.toa(); phu.hidden = true; day.classList.add('an'); dangDien = true; Cay.lang(3); if (window.Am) Am.mo();
     baoTin('Cây đang đón năng lượng của bạn…');
-    function xong(dau, chu) { dangDien = false; baoTin(''); hienGop(L, dau, chu); }
+    var roi = tot ? '' : 'Một chiếc lá vàng vừa rụng xuống gốc rồi tan đi. ';
+    function xong(dau, chu) { dangDien = false; baoTin(''); hienGop(L, dau, roi + chu); }
     Promise.all([Api.gop(l), toi]).then(function (a) {
       var r = a[0];
       if (r.khongGhi) return xong('Cây nghe bạn rồi.', 'Bạn đã chọn không góp dữ liệu nên cây giữ nguyên.');
       if (r.het) { Cay.dat(cay = r.cay); return xong('Cây nghe bạn rồi.', r.nghen ? 'Đang có rất nhiều người ghé cây nên lượt này chưa được tính.' : 'Hôm nay bạn đã góp đủ cho cây rồi. Bạn vẫn dùng các cách thư giãn bao lâu tuỳ thích.'); }
       cay = r.cay; if (window.Am) Am.baNot(!tot); baoTin('');
-      var chu = ke(r.ev), hien = false;
+      var chu = roi + ke(r.ev), hien = false;
       function the() { if (hien) return; hien = true; dangDien = false; hienGop(L, 'Bạn vừa đóng góp một phần năng lượng nhỏ vào cây cảm xúc.', chu); }
       Cay.dien(r.ev, r.cay, function () { dangDien = false; viet(); the(); });
-      setTimeout(the, 1400);                // đủ để thấy lá sáng lên, không bắt chờ cả màn diễn
+      setTimeout(the, tot ? 1400 : 0);      // đủ để thấy lá sáng lên, không bắt chờ cả màn diễn
     }).catch(function () { xong('Cây nghe bạn rồi.', 'Mạng đang yếu nên chiếc lá này chưa tới được cây chung.'); });
   }
   function ke(ev) {                         // kể đúng những gì vừa đổi trên cây
-    var n = { them: 0, sang: 0, vang: 0, giu: 0 }, qua = '', hai = 0, moc = 0, p = [];
+    var n = { them: 0, sang: 0 }, qua = '', hai = 0, moc = 0, p = [];
     ev.forEach(function (e) {
-      if (e.t === 'sang') n.sang++; if (e.t === 'giu') n.giu++; if (e.t === 'la') { if (e.den === 2) n.vang++; else n.them++; }
+      if (e.t === 'sang') n.sang++; if (e.t === 'la' && e.den !== 2) n.them++;
       if (e.t === 'qua') qua = e.den === 4 ? 'một quả vừa chín đỏ' : e.den === 1 ? 'một quả non vừa ra' : 'một quả lớn thêm'; if (e.t === 'hai') hai = e.ds.length; if (e.t === 'moc') moc = e.moc;
     });
     if (n.them) p.push('thêm ' + n.them + ' chiếc lá'); if (n.sang) p.push(n.sang + ' chiếc lá sáng lên');
-    if (n.vang) p.push('cây giữ giùm bạn một chiếc lá vàng, vài ngày nữa lá sẽ tự xanh lại'); if (n.giu) p.push('chiếc lá vàng trên cành đang giữ giùm bạn điều này');
     if (qua) p.push(qua); var s = p.join(', '); s = s ? s.charAt(0).toUpperCase() + s.slice(1) + '.' : '';
     if (hai) s += ' Tibo và Wisp vừa hái ' + hai + ' quả chín.'; if (moc) s += ' Cây có thêm: ' + ND.moc[moc - 1] + '!'; else if (cay.moc < 6) s += ' ' + conLai() + '.'; return s;
   }
@@ -139,10 +141,10 @@
 
   /* ---------- Về cây ---------- */
   function tin() {
-    var d = el('div', 'tin'), m = Api.mocs(), s = LuatCay.dem(cay), u = el('ul', 'moc-ds');
-    d.append(el('p', '', 'Cả rừng chỉ có một cây này. Ai ghé cũng để lại một chút. Bạn góp niềm vui hay bình yên, cây thêm lá xanh. Bạn góp điều đang nặng, cây giữ giùm một chiếc lá vàng, vài ngày sau lá tự xanh lại. Bạn không làm cây đau đâu.'),
+    var d = el('div', 'tin'), m = Api.mocs(), s = LuatCay.dem(cay), dl = Cay.demLa(), u = el('ul', 'moc-ds');
+    d.append(el('p', '', 'Cả rừng chỉ có một cây này. Ai ghé cũng để lại một chút. Bạn góp niềm vui hay bình yên, cây thêm lá xanh. Bạn góp điều đang nặng, một chiếc lá vàng rụng xuống gốc rồi tan đi. Bạn không làm cây đau đâu.'),
       el('p', '', 'Lượt kể nào cũng giúp quả lớn lên, dù bạn vui hay buồn. Quả lớn dần từ xanh sang cam, chín thì đỏ. Đủ quả chín, Tibo và Wisp sẽ hái, cây lớn thêm và quanh gốc có thêm chỗ ngồi chơi.'),
-      el('h3', '', 'Cây lúc này'), el('p', '', s.xanh + s.non + ' lá xanh, ' + s.vang + ' lá vàng. ' + s.dang + ' quả đang lớn, ' + s.chin + ' quả đã chín. Đã hái ' + cay.hai + ' quả.'), el('h3', '', 'Những mốc của cây'));
+      el('h3', '', 'Cây lúc này'), el('p', '', dl.xanh + ' lá xanh, ' + dl.vang + ' lá vàng. ' + s.dang + ' quả đang lớn, ' + s.chin + ' quả đã chín. Đã hái ' + cay.hai + ' quả.'), el('h3', '', 'Những mốc của cây'));
     ND.moc.forEach(function (t, i) { var l = el('li'); l.append(el('span', '', t), cay.moc > i ? el('span', 'roi', 'Đã có') : el('span', '', m[i] + ' quả')); u.appendChild(l); }); d.append(u, el('h3', '', 'Dữ liệu của bạn'));
     var lb = el('label', 'cong-tac'), ip = el('input'); ip.type = 'checkbox'; ip.checked = !Api.tuChoi(); ip.onchange = function () { Api.tuChoi(!ip.checked); }; lb.append(ip, 'Góp cảm xúc ẩn danh của mình vào cây'); d.appendChild(lb);
     var p = el('p', 'nho'); p.append('Những gì bạn viết không bao giờ rời khỏi máy. '); var a = el('a', '', 'Chính sách dữ liệu'); a.href = 'chinh-sach.html'; p.appendChild(a); d.appendChild(p);
@@ -184,7 +186,7 @@
     function luu() { Api.caySua(cay); Cay.dat(cay); viet(); }
     function nhieu(k, loai) { for (var i = 0; i < k; i++) LuatCay.gop(cay, loai); luu(); }
     function ngayToi(k) { LuatCay.sangNgay(cay, new Date(Date.parse(cay.ngay + 'T00:00:00Z') + k * 864e5).toISOString().slice(0, 10)); }
-    function dien(loai) { if (dangDien) return; dangDien = true; var ev = LuatCay.gop(cay, loai); Api.caySua(cay); Am.baNot(loai !== 'tot'); Cay.dien(ev, cay, function () { dangDien = false; viet(); }); }
+    function dien(loai) { if (dangDien) return; dangDien = true; if (loai !== 'tot') Cay.rung(); var ev = LuatCay.gop(cay, loai); Api.caySua(cay); Am.baNot(loai !== 'tot'); Cay.dien(ev, cay, function () { dangDien = false; viet(); }); }
     n('Xem trước ▾', function () { x.classList.toggle('gon'); }); x.className = 'xem gon'; n('1 lượt nhẹ hơn', function () { dien('tot'); }); n('1 lượt còn nặng', function () { dien('xau'); }); n('20 lượt nhẹ hơn', function () { nhieu(20, 'tot'); }); n('20 lượt còn nặng', function () { nhieu(20, 'xau'); });
     n('Diễn thu hoạch', function () { if (dangDien) return; cay.qua = '444300000000000000000000'; cay.haiNgay = 0; cay.so |= 1; var q = cay.qua; for (var i = 0; i < 400; i++) { var t = JSON.parse(JSON.stringify(cay)), ev = LuatCay.gop(t, 'tot'); if (ev.some(function (e) { return e.t === 'hai'; })) { Cay.dat(cay); cay = t; Api.caySua(cay); if (!dangDien) { dangDien = true; Cay.dien(ev, cay, function () { dangDien = false; viet(); }); } return; } } cay.qua = q; luu(); });
     n('Tới mốc kế', function () { if (cay.moc < 6) { var c0 = LuatCay.soCho(LuatCay.cap(cay.moc)); cay.hai = Api.mocs()[cay.moc]; cay.moc++; var c1 = LuatCay.soCho(LuatCay.cap(cay.moc)); cay.la = cay.la.slice(0, c0) + '3'.repeat(c1 - c0) + cay.la.slice(c1); luu(); } });

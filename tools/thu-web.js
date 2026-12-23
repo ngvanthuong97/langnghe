@@ -13,8 +13,8 @@ const xong=(p,t=6000)=>p.waitForSelector('#ket:not([hidden]) >> text=Thử một
 const cay=p=>p.evaluate(()=>Api.rieng());
 // 8 cảm xúc: một chạm là cây nhận, rồi mới mời giải toả
 let mau=['vui','binhyen','buon','gian','lo','met','codon','khota'];
-for(let i=0;i<mau.length;i+=4)await Promise.all(mau.slice(i,i+4).map(c=>mo('một chạm '+c,async(p,s)=>{const a=await cay(p),nang=!['vui','binhyen'].includes(c);await chon(p,c);
- const z=await cay(p);let t=await p.textContent('#ket');A.equal(z.so,a.so+1);A.equal(z.xau-a.xau,nang?1:0);A.equal(z.la.includes('2'),nang);A(t.includes('đóng góp một phần năng lượng nhỏ'),t);A(t.includes('Còn'));A.equal(await p.locator('#ket .can-giup').count(),nang?1:0);A.equal(await p.locator('.muc,.sau,.ds-giup').count(),0);await p.waitForTimeout(600);if(c==='vui'||c==='buon')await s('gop-'+c);
+for(let i=0;i<mau.length;i+=4)await Promise.all(mau.slice(i,i+4).map(c=>mo('một chạm '+c,async(p,s)=>{const a=await cay(p),nang=!['vui','binhyen'].includes(c),v0=(await p.evaluate(()=>Cay.demLa())).vang;A(v0>0);await chon(p,c);const v1=(await p.evaluate(()=>Cay.demLa())).vang;
+ const z=await cay(p);let t=await p.textContent('#ket');A.equal(z.so,a.so+1);A.equal(z.xau-a.xau,nang?1:0);A.equal(z.la.includes('2'),nang);A(t.includes('đóng góp một phần năng lượng nhỏ'),t);A(t.includes('Còn'));A.equal(await p.locator('#ket .can-giup').count(),nang?1:0);A.equal(await p.locator('.muc,.sau,.ds-giup').count(),0);A.equal(t.includes('rụng xuống gốc'),nang,t);A(nang?v1===v0-1:v1>=v0,v0+'>'+v1);await p.waitForTimeout(600);if(c==='vui'||c==='buon')await s('gop-'+c);
  await p.click('#ket .nut >> nth=0');await p.waitForTimeout(400);if(c==='buon')await s('goiy');A.equal(await p.locator('.cach-nut').count(),3);await p.click('text=Xem tất cả các cách');await p.click('.cach-nut:has-text("Đọc lời tử tế")');await p.click('text=Mình đọc xong');await xong(p);await p.waitForTimeout(500);if(c==='buon')await s('sau-cach');
  t=await p.textContent('#ket');const lines=await p.evaluate(k=>ND.xong[k],nang?'xau':'tot');A(lines.some(l=>t.includes(l)),t);A.equal((await cay(p)).so,a.so+1);
 })));
@@ -42,7 +42,7 @@ mo('gửi lời',async p=>{await cach(p,7);await p.click('.cau >> nth=1');await 
 mo('gom đom đóm',async p=>{await cach(p,8);await xong(p,80000)}),
 mo('lọ niềm vui',async p=>{await cach(p,9);await p.fill('textarea','Được mẹ gọi');await p.click('text=Cất vào lọ');await xong(p)}),
 mo('màn chọn và thông tin',async(p,s)=>{await p.click('#nut-hoi');await p.waitForTimeout(500);await s('hoi');await p.click('.dong');await p.click('#nut-tin');await p.waitForTimeout(400);await s('tin');await p.click('.dong')}),
-mo('chọn xong thì cây tự sáng',async(p,s)=>{await p.click('#nut-hoi');await p.waitForTimeout(500);await p.click('.t-buon');await p.waitForTimeout(1000);await s('sang');A.equal(await p.locator('.bay').count(),0);await the(p)}),
+mo('chọn xong thì cây tự sáng',async(p,s)=>{await p.click('#nut-hoi');await p.waitForTimeout(500);await p.click('.t-buon');await p.waitForTimeout(700);await s('sang');await p.waitForTimeout(1200);await s('roi');await p.waitForTimeout(1500);await s('roi2');A.equal(await p.locator('.bay').count(),0);await the(p)}),
 mo('màn 320px',async(p,s)=>{await chon(p,'buon');await p.waitForTimeout(500);await s('320ket');await p.click('text=Ngồi ngắm cây');await p.click('#nut-hoi');await p.waitForTimeout(400);await s('320a');await p.click('.dong');await cach(p,3);await s('320b')},{w:320,h:568}),
 mo('thu hoạch và lên mốc',async(p,s)=>{await p.click('text=Xem trước');await p.click('text=Diễn thu hoạch');await p.waitForTimeout(2600);await s('hai');await p.waitForTimeout(6000);const z=await cay(p);A.equal(z.hai,4);A.equal(z.moc,1)},{q:'?xem=1'}),
 ]);

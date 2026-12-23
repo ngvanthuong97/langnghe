@@ -194,8 +194,24 @@ var Cay = (function () {
     bong(g, x, y, w * .62, h * .06 + 4);
     g.save(); g.translate(x, y); g.scale(lat ? -1 : 1, tho); g.drawImage(a, -w / 2, -h, w, h); g.restore();
   }
+  /* Lá vàng trên hình là sẵn có, ở những chỗ cố định. Ai góp điều nặng thì một lá rụng xuống gốc rồi tan,
+     cây không vàng thêm (nên lá "vàng" trong dữ liệu vẫn vẽ màu xanh). */
+  var daRung = {};
+  function choVang(i) { return (i * 37 + 11) % 101 < 14; }
+  function mauLa(i) { var st = +s.la[i]; if (!st || daRung[i]) return 0; return choVang(i) ? 2 : st === 2 ? 3 : st; }
+  function demLa() { var d = { xanh: 0, vang: 0 }, cho = LuatCay.soCho(cap()), i, m; for (i = 0; i < cho; i++) { m = mauLa(i); if (m === 2) d.vang++; else if (m) d.xanh++; } return d; }
+  function rung() {
+    if (!s) return;
+    var cho = LuatCay.soCho(cap()), ds = [], i; for (i = 0; i < cho; i++) if (mauLa(i) === 2) ds.push(i);
+    if (!ds.length) { daRung = {}; return; }
+    ds.sort(function (a, b) { return P(la[a]).y - P(la[b]).y; });           // chọn lá ở lưng chừng tán cho dễ thấy
+    i = ds[Math.floor(ds.length * (.3 + Math.random() * .4))]; daRung[i] = 1;
+    if (giam) { if (!chay) ve(); return; }
+    var p = P(la[i]); loe(p, '255,214,110', 70, .7);
+    hat.push({ roi: 1, x: p.x, y: p.y, vy: 0, w: 0, a: la[i].goc, k: la[i].to * .62, hinh: '2' + la[i].kieu + la[i].sac, san: 1028 + Math.random() * 14, nam: 0, mo: 1 });
+  }
   function veLa(g, i, t) {
-    var st = +s.la[i]; if (!st) return;
+    var st = mauLa(i); if (!st) return;
     var l = la[i], p = P(l), gio = Math.sin(t * .9 + p.x * .008) * .5 + Math.sin(t * 1.7 + l.pha) * .5, a = l.goc + gio * (giam ? .01 : .05), k = l.to * (st === 4 ? .8 : 1) * .5, hu = null;
     for (var z = 0; z < hieu.length; z++) if (hieu[z].i === i && hieu[z].loai === 'la') hu = hieu[z];
     if (hu) k *= 1 + Math.sin(Math.min(1, hu.t / .7) * Math.PI) * .35;
@@ -239,7 +255,8 @@ var Cay = (function () {
     hat.forEach(function (h) {
       if (h.cho > 0) return;
       g.save(); g.globalAlpha = Math.min(1, h.mo === undefined ? 1 : h.mo); g.translate(h.x, h.y); g.rotate(h.a || 0);
-      if (h.la) { g.scale(h.k, h.k * (.55 + .45 * Math.abs(Math.cos(h.w)))); g.drawImage(la_sp.le, -50, -30); }
+      if (h.roi) { var c = la_sp[h.hinh]; g.scale(h.k, h.k); g.drawImage(c, -c.width / 2, -c.height / 2); }
+      else if (h.la) { g.scale(h.k, h.k * (.55 + .45 * Math.abs(Math.cos(h.w)))); g.drawImage(la_sp.le, -50, -30); }
       else g.drawImage(qua_sp[h.qua], -40, -40, 80, 80);
       g.restore();
     });
@@ -255,6 +272,10 @@ var Cay = (function () {
       if (h.den) {                          // quả bay vào giỏ
         h.t += dt / h.d; var u = Math.min(1, h.t), e = u * u * (3 - 2 * u); h.x = lerp(h.x0, h.den.x, e); h.y = lerp(h.y0, h.den.y, e) - Math.sin(u * Math.PI) * 130; h.a = u * 5;
         if (u >= 1) { if (h.xong) h.xong(); return false; } return true;
+      }
+      if (h.roi) {                          // lá vàng rụng, nằm dưới gốc một lát rồi tan
+        if (h.y < h.san) { h.vy = Math.min(300, h.vy + 260 * dt); h.w += dt * 3.2; h.x += Math.sin(h.w) * 60 * dt; h.y = Math.min(h.san, h.y + h.vy * dt); h.a += Math.cos(h.w) * 1.8 * dt; return true; }
+        h.nam += dt; h.mo = 1 - Math.max(0, h.nam - 1.2) / 1.6; return h.mo > 0;
       }
       h.vy = Math.min(78, h.vy + 60 * dt); h.w += dt * 3; h.x += Math.sin(h.w) * 46 * dt; h.y += h.vy * dt; h.a = (h.a || 0) + Math.cos(h.w) * 1.4 * dt;   // lá bay
       if (h.y >= h.san) return false;
@@ -310,11 +331,11 @@ var Cay = (function () {
     ev.forEach(function (e) {
       setTimeout(function () {
         var p;
-        if (e.t === 'sang' || e.t === 'giu') { p = P(la[e.i]); loe(p, e.t === 'giu' ? '255,214,120' : '226,255,160', 84); hieu.push({ loai: 'la', i: e.i, t: 0 }); }
+        if (e.t === 'sang') { p = P(la[e.i]); loe(p, '226,255,160', 84); hieu.push({ loai: 'la', i: e.i, t: 0 }); }
         if (e.t === 'la') {
           p = P(la[e.i]);
-          loe(p, e.den === 2 ? '255,200,110' : '200,255,150', 84);
-          s.la = s.la.slice(0, e.i) + e.den + s.la.slice(e.i + 1); hieu.push({ loai: 'la', i: e.i, t: 0 });
+          s.la = s.la.slice(0, e.i) + e.den + s.la.slice(e.i + 1);
+          if (e.den !== 2) { loe(p, '200,255,150', 84); hieu.push({ loai: 'la', i: e.i, t: 0 }); }
         }
         if (e.t === 'qua') {
           p = P(quaCho[e.i]);
@@ -343,7 +364,7 @@ var Cay = (function () {
     S = cu[0]; OX = cu[1]; OY = cu[2]; capCu = 0; return c;
   }
   return {
-    khoiDong: khoiDong, dat: dat, dien: dien, toa: toa, tiep: tiep, dung: dung, chup: chup, hinh: hinh,
+    khoiDong: khoiDong, dat: dat, dien: dien, toa: toa, rung: rung, demLa: demLa, tiep: tiep, dung: dung, chup: chup, hinh: hinh,
     viTri: function (loai, i) { return toMan(P(loai === 'qua' ? quaCho[i] : la[i])); },
     datDem: function (v, ngay) { demDich = v ? 1 : 0; if (ngay) dem = demDich; }, laDem: function () { return demDich > .5; },
     lang: function (g) { ngheAn = g; }
