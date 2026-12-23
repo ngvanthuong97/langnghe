@@ -117,6 +117,10 @@
   function conLai() { var k = cay.moc, t = ND.moc[k]; return 'Còn ' + Math.max(1, Api.mocs()[k] - cay.hai) + ' quả nữa: ' + (t.indexOf('Suối Gương') ? t.charAt(0).toLowerCase() + t.slice(1) : t); }
   function hienKet(L, tot, sau, chu, ev) {
     dangDien = false; var d = el('div'), h = el('div', 'hang'); d.append(el('p', 'loi-dan', chon(ND.xong[L.c.id][sau])), el('p', 'nho', chu));
+    if (!L.c.tot && (L.muc === 5 || sau === 'nang')) { // lúc nặng nhất luôn có đường tới người giúp
+      var k = el('p', 'nho can-giup', 'Nếu bạn đang nghĩ đến việc làm hại mình, hãy gọi ngay cho một người bạn tin hoặc số 115, và đừng ở một mình lúc này nhé. '), g = el('button', '', 'Mình cần người giúp');
+      g.type = 'button'; g.onclick = function () { giup(); }; k.appendChild(g); d.appendChild(k);
+    }
     if (!tot) h.append(nut('Thử một cách khác', function () { luot = L; goiY(); }), nut('Ngồi ngắm cây', ketDong, true)); else h.append(nut('Lưu ảnh cây', chiaSe), nut('Ngồi ngắm cây', ketDong, true));
     d.appendChild(h); ket.replaceChildren(d); ket.setAttribute('role', 'status'); ket.hidden = false;
     if (!L.c.tot && L.muc === 5 && sau === 'nang') giup(true);
@@ -128,7 +132,7 @@
   function giup(tu) {
     var u = el('ul', 'ds-giup');
     // Giờ trực đối chiếu với duongdaynongngaymai.vn ngày 23/12/2026
-    var mo = ngayMaiTruc(new Date()), nm = ['tel:0963061414', '096 306 1414', 'Đường dây nóng Ngày Mai, hỗ trợ tâm lý. 13:00 đến 20:30, thứ Tư đến Chủ nhật. ' + (mo ? 'Đang trong giờ trực' : 'Lúc này đang ngoài giờ trực')], tdt = ['tel:111', '111', 'Tổng đài bảo vệ trẻ em, miễn phí, 24/7' + (mo ? '' : '. Giờ này bạn gọi số này nhé')];
+    var mo = ngayMaiTruc(new Date()), nm = ['tel:0963061414', '096 306 1414', 'Đường dây nóng Ngày Mai, hỗ trợ tâm lý. 13:00 đến 20:30, thứ Tư đến Chủ nhật. ' + (mo ? 'Đang trong giờ trực' : 'Lúc này đang ngoài giờ trực')], tdt = ['tel:111', '111', 'Tổng đài bảo vệ trẻ em, miễn phí, 24/7. Dành cho bạn dưới 16 tuổi, hoặc khi bạn lo cho một em nhỏ'];
     (mo ? [nm, tdt] : [tdt, nm]).concat([['tel:115', '115', 'Cấp cứu, khi bạn hoặc ai đó đang gặp nguy hiểm']]).forEach(function (x) { var l = el('li'), a = el('a'); a.href = x[0]; a.append(el('b', '', 'Gọi ' + x[1]), el('span', '', x[2])); l.appendChild(a); u.appendChild(l); });
     var kq = !ket.hidden; moTo('Bạn không phải chịu một mình', 'Nếu bạn đang nghĩ tới việc làm đau mình hoặc thấy không an toàn, hãy gọi ngay hoặc tới bên một người bạn tin.', [u, el('p', 'nho ghi-chu', 'Lắng Nghe là nơi thư giãn, không thay thế bác sĩ hay nhà tâm lý.')], function () { dongTo(); if (tu === true || kq) { ket.hidden = false; day.classList.add('an'); } });
   }

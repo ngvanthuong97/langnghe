@@ -133,3 +133,4 @@ textarea{width:100%;font:inherit;font-size:17px;line-height:1.6;padding:16px;bor
 .xem button{background:var(--rung);color:#fff;border-radius:10px;padding:7px 8px;text-align:left}
 @media(max-height:640px){.hinh-lon{height:110px}.giua{gap:10px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}.la-troi.di{transition-duration:.01ms}}
+#ket .can-giup button{color:#7a4a12}

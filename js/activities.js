@@ -79,7 +79,7 @@ var Cach = (function () {
         if (k >= KHUC.length) { pha = 'nghi'; du.hidden = true; nhac.textContent = 'Đủ củi rồi. Mình nhóm lửa nhé'; setTimeout(function () { if (b.song) nhom(); }, 1900); }
       }
     }
-    function nhom() { pha = 'lua'; con.hidden = true; b.c.classList.add('nhuong'); nhac.textContent = 'Cơn giận đã thành bếp lửa ấm'; donLua = Am.lua(); hop.appendChild(img('tibo-lua', 'ngoi-lua', 'Tibo ngồi bên bếp lửa')); setTimeout(function () { if (!b.song) return; nhac.textContent = ''; var o = el('div', 'tho-tren'); hop.appendChild(o); donTho = vongTho(o, 4, null, xong); }, 3200); }
+    function nhom() { pha = 'lua'; con.hidden = true; b.c.classList.add('nhuong'); nhac.textContent = 'Củi đã thành bếp lửa ấm'; donLua = Am.lua(); hop.appendChild(img('tibo-lua', 'ngoi-lua', 'Tibo ngồi bên bếp lửa')); setTimeout(function () { if (!b.song) return; nhac.textContent = ''; var o = el('div', 'tho-tren'); hop.appendChild(o); donTho = vongTho(o, 4, null, xong); }, 3200); }
     b.c.addEventListener('pointerdown', function (e) { e.preventDefault(); Am.mo(); bo(); }); demKhuc();
     b.chay(function (dt, t) {
       var x = b.w / 2, y = b.h * .7; if (cho > 0) cho -= dt; if (doiBo && cho <= 0 && vaoMoi >= .9) bo(); rungMan *= Math.pow(.001, dt); vaoMoi = Math.min(1, vaoMoi + dt * 2.6);
@@ -108,7 +108,7 @@ var Cach = (function () {
 
   /* ---------- Trống Nấm ---------- */
   function trong(hop, xong) {
-    var nhac = el('p', 'chi-dan', 'Gõ thoả thích đi, mạnh bao nhiêu cũng được'), luoi = el('div', 'nam-luoi'), h = [], song = true, nams = []; nhac.setAttribute('aria-live', 'polite');
+    var nhac = el('p', 'chi-dan', 'Gõ thỏa thích đi, mạnh bao nhiêu cũng được'), luoi = el('div', 'nam-luoi'), h = [], song = true, nams = []; nhac.setAttribute('aria-live', 'polite');
     [1, 2, 3, 4].forEach(function (so, i) {
       var b = el('button', 'nam'); b.type = 'button'; b.setAttribute('aria-label', 'Trống nấm ' + (i + 1));
       b.appendChild(img('trong-' + so));
@@ -144,7 +144,7 @@ var Cach = (function () {
   /* ---------- Viết rồi thả lá ---------- */
   function thaLa(hop, xong, loi, giup) {
     var w = el('div', 'giua viet'), ta = el('textarea'), h = []; ta.placeholder = 'Điều đang nặng trong lòng mình là…'; ta.maxLength = 400; ta.rows = 5; ta.setAttribute('aria-label', 'Điều bạn muốn thả đi');
-    var n = nut('Thả xuống suối', tha), canGiup = el('p', 'nho can-giup', 'Nếu bạn đang muốn làm đau mình, đừng ở một mình với điều đó. '), g2 = el('button', '', 'Mình cần người giúp'); g2.type = 'button'; g2.onclick = giup; canGiup.appendChild(g2); w.append(el('p', 'loi-dan', 'Viết ra điều đang nặng lòng. Không cần hay, không cần đúng.'), ta, el('p', 'nho', 'Không ai đọc được chữ này: nó không gửi đi và không được lưu lại.'), n, canGiup); hop.appendChild(w); Am.mo(); Am.choiNhac('suoi', .55);
+    var n = nut('Thả xuống suối', tha), canGiup = el('p', 'nho can-giup', 'Nếu bạn đang muốn làm đau mình, đừng ở một mình với điều đó. '), g2 = el('button', '', 'Mình cần người giúp'); g2.type = 'button'; g2.onclick = giup; canGiup.appendChild(g2); w.append(el('p', 'loi-dan', 'Viết ra điều đang nặng lòng. Không cần hay, không cần đúng.'), el('p', 'nho', 'Chỉ viết điều bạn thấy an toàn khi viết ra, không ghi tên hay thông tin riêng.'), ta, el('p', 'nho', 'Không ai đọc được chữ này: nó không gửi đi và không được lưu lại.'), n, canGiup); hop.appendChild(w); Am.mo(); Am.choiNhac('suoi', .55);
     function tha() {
       var chu = ta.value.trim(); ta.value = ''; ta.blur(); w.remove();
       var s = el('div', 'suoi'), l = el('div', 'la-troi'); l.innerHTML = '<svg viewBox="0 0 320 170" aria-hidden="true"><defs><linearGradient id="lt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a9cc64"/><stop offset="1" stop-color="#4d8640"/></linearGradient></defs><path d="M6 92C58 8 214-14 314 74 236 172 74 184 6 92z" fill="url(#lt)"/><path d="M6 92Q150 60 306 75" fill="none" stroke="#37703a" stroke-width="3" opacity=".6"/></svg>';

@@ -1,7 +1,9 @@
 // Thử web trên khung điện thoại: mở `python3 -m http.server 8123` ở thư mục gốc rồi chạy `node tools/thu-web.js [tên bài]`
 const {chromium}=require('playwright'),A=require('assert');
 (async()=>{const b=await chromium.launch();let dat=0,hong=0;const U='http://localhost:8123/';
-const L=process.argv[2]&&new RegExp(process.argv[2]);const mo=async(ten,f,o={})=>{if(L&&!L.test(ten))return;const c=await b.newContext({viewport:{width:o.w||390,height:o.h||720},hasTouch:true,isMobile:!o.w||o.w<500});const p=await c.newPage();const e=[];p.on('pageerror',x=>e.push(x.message));p.on('console',m=>m.type()=='error'&&e.push(m.text()));
+const L=process.argv[2]&&new RegExp(process.argv[2]);const mo=async(ten,f,o={})=>{if(L&&!L.test(ten))return;const c=await b.newContext({viewport:{width:o.w||390,height:o.h||720},hasTouch:true,isMobile:!o.w||o.w<500});
+ // bài thử không bao giờ được chạm cây chung thật: xoá URL Apps Script
+ await c.route('**/js/config.js',async r=>{const x=await r.fetch();r.fulfill({response:x,body:(await x.text()).replace(/APPS_SCRIPT_URL:\s*'[^']*'/,"APPS_SCRIPT_URL: ''")})});const p=await c.newPage();const e=[];p.on('pageerror',x=>e.push(x.message));p.on('console',m=>m.type()=='error'&&e.push(m.text()));
  if(o.gio)await p.clock.setFixedTime(new Date(o.gio));
  try{await p.goto(U+(o.q||''));await p.waitForFunction(()=>!document.getElementById('cho'));await f(p,n=>p.screenshot({path:(process.env.ANH||'/tmp/')+'s-'+n+'.png'}));A.deepEqual(e,[]);dat++;if(!o.im)console.log('✓',ten)}catch(x){hong++;console.log('✗',ten,x.message.slice(0,300))}await c.close()};
 const chon=async(p,c,m)=>{await p.click('#nut-hoi');await p.click('.t-'+c);await p.click('.muc button >> nth='+(m-1))};
