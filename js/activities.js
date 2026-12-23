@@ -149,8 +149,9 @@ var Cach = (function () {
     function lerp(a, c, t) { return a + (c - a) * t; }
     function cao() { return b.h * .34; }
     function Y(z) { return cao() + (b.h * 1.06 - cao()) * Math.pow(1 - z, 1.7); }
-    function giua(z) { return b.w * .5 + Math.sin(z * 3.6) * b.w * .15 * z; }
-    function nua(z) { return lerp(b.w * .72, b.w * .05, Math.pow(z, .55)); }
+    // suối chảy chéo: gần và rộng ở góc trái dưới, xa dần về góc phải trên
+    function giua(z) { return b.w * (.08 + .82 * (1 - Math.pow(1 - z, 1.7)) + Math.sin(z * 6.28) * .07 * (1 - z)); }
+    function nua(z) { return lerp(b.w * .6, b.w * .035, Math.pow(z, .6)); }
     var gon = [], da = [], co = [], lap = [], vong = [], dom = [], i;
     for (i = 0; i < 520; i++) dom.push({ x: r(), y: Math.pow(r(), 1.3), m: r() < .55, r: .5 + r() });
     for (i = 0; i < 230; i++) gon.push({ z: r(), x: r() * 2 - 1, d: .05 + r() * .13, p: r() * 6.28, s: r() < .7 });
@@ -198,8 +199,8 @@ var Cach = (function () {
       // mép nước tối hơn cho thấy độ sâu
       [-1, 1].forEach(function (s) { g.beginPath(); for (var i = 0; i <= 30; i++) { var z = i / 30; g[i ? 'lineTo' : 'moveTo'](giua(z) + s * nua(z) * .97, Y(z)); } g.strokeStyle = 'rgba(10,36,32,.35)'; g.lineWidth = 26; g.stroke(); g.lineWidth = 9; g.stroke(); });
       g.lineCap = 'round';
-      gon.forEach(function (o) { var z = (o.z + t * o.d * .35) % 1, hw = nua(z), x = giua(z) + o.x * hw, y = Y(z), dai = hw * (.05 + o.d * .7), a = (.14 + .2 * Math.sin(t * 2 + o.p)) * Math.sin(z * Math.PI); if (a <= 0) return;
-        g.strokeStyle = o.s ? 'rgba(235,255,250,' + a + ')' : 'rgba(6,40,44,' + a * 1.3 + ')'; g.lineWidth = .8 + (1 - z) * 2.2; g.beginPath(); g.moveTo(x - dai, y); g.quadraticCurveTo(x, y + (o.s ? -1 : 1) * dai * .16, x + dai, y + Math.sin(t * 3 + o.p) * 1.5); g.stroke(); });
+      gon.forEach(function (o) { var z = (o.z + t * o.d * .35) % 1, hw = nua(z), x = giua(z) + o.x * hw, y = Y(z), dai = hw * (.05 + o.d * .7), dx = giua(z + .02) - giua(z), dy = Y(z + .02) - Y(z), dd = Math.hypot(dx, dy) || 1, ux = dx / dd * dai, uy = dy / dd * dai, a = (.14 + .2 * Math.sin(t * 2 + o.p)) * Math.sin(z * Math.PI); if (a <= 0) return;
+        g.strokeStyle = o.s ? 'rgba(235,255,250,' + a + ')' : 'rgba(6,40,44,' + a * 1.3 + ')'; g.lineWidth = .8 + (1 - z) * 2.2; g.beginPath(); g.moveTo(x - ux, y - uy); g.quadraticCurveTo(x - uy * .12, y + ux * .12 * (o.s ? 1 : -1), x + ux, y + uy + Math.sin(t * 3 + o.p) * 1.5); g.stroke(); });
       lap.forEach(function (o) { var a = Math.pow(Math.max(0, Math.sin(t * o.v + o.p)), 8); if (a < .05) return; var x = giua(o.z) + o.x * nua(o.z), y = Y(o.z), R = 2 + (1 - o.z) * 5; g.strokeStyle = 'rgba(255,255,235,' + a + ')'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x - R, y); g.lineTo(x + R, y); g.moveTo(x, y - R * .6); g.lineTo(x, y + R * .6); g.stroke(); });
       g.restore();
       co.forEach(function (o) { var hw = nua(o.z), x = giua(o.z) + o.b * hw * (1.04 + o.lech), y = Y(o.z), s = (1 - o.z * .85), cy = 30 * o.h * s, lay = Math.sin(t * 1.3 + o.p) * 4 * s;
@@ -217,7 +218,7 @@ var Cach = (function () {
       var x = giua(z) + Math.sin(tha * .7) * nua(z) * .16, y = Y(z) + Math.sin(tha * 2.1) * 2.5 * (1 - z), co2 = Math.min(1.15, nua(z) / (b.w * .5)) * b.w / 640 * .82;
       tiep -= dt; if (roi >= 1 && tiep <= 0) { vong.push({ x: x, y: y, t: 0, k: co2 }); tiep = vong.length < 2 ? .35 : 1.5; }
       vong = vong.filter(function (v) { v.t += dt; var p = v.t / 2.6; if (p >= 1) return false; g.strokeStyle = 'rgba(235,255,250,' + .55 * (1 - p) + ')'; g.lineWidth = 2.5 * (1 - p) + .5; g.beginPath(); g.ellipse(v.x, v.y, (170 + 260 * p) * v.k, (58 + 100 * p) * v.k, 0, 0, 7); g.stroke(); return true; });
-      var nhac = (1 - roi) * (1 - roi) * b.h * .16, quay = Math.sin(tha * .55) * .28 - .12 + (1 - roi) * .7, mo = 1 - Math.max(0, di - .86) / .14;
+      var nhac = (1 - roi) * (1 - roi) * b.h * .16, quay = Math.sin(tha * .55) * .24 - .55 + (1 - roi) * .7, mo = 1 - Math.max(0, di - .86) / .14;
       g.save(); g.globalAlpha = Math.max(0, mo) * .4; g.fillStyle = '#062a2c'; g.beginPath(); g.ellipse(x + 8 * co2, y + 26 * co2, 255 * co2, 82 * co2, quay * .6, 0, 7); g.fill(); g.restore();
       g.save(); g.globalAlpha = Math.max(0, mo) * Math.min(1, tha / .25); g.translate(x, y - nhac); g.scale(co2, co2 * .66); g.rotate(quay); g.drawImage(la, -320, -210);
       var ro = 1 - Math.max(0, tha - 5) / 3.5; if (ro > 0) { g.globalAlpha *= ro; g.fillStyle = '#1c3a14'; g.font = 'italic 500 30px "Lora",serif'; g.textAlign = 'center'; dong.forEach(function (d, i) { g.fillText(d, 0, (i - (dong.length - 1) / 2) * 38 - 4); }); }
