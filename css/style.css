@@ -45,13 +45,6 @@ h1,h2,p{margin:0}
 .nho{font-size:13.5px;color:var(--mo)}
 .nho a,.nho button{color:var(--rung2);text-decoration:underline;text-underline-offset:3px;padding:0}
 .ghi-chu{margin-top:18px;text-align:center}
-.muc-dau{display:flex;align-items:center;gap:14px;margin-bottom:18px}
-.muc-dau .mat{pointer-events:none}.muc-dau .mat span{width:76px}
-.muc{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin:8px 0 6px}
-.muc button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;min-height:100px;font-size:13px;line-height:1.35;color:var(--mo)}
-.muc span{height:2.7em}
-.muc i{display:block;border-radius:50% 0 50% 50%;transform:rotate(-45deg);background:linear-gradient(135deg,#a9cc64,#4d8640);transition:transform .15s}
-.muc button:hover i,.muc button:focus-visible i{transform:rotate(-45deg) scale(1.12)}
 .cach{display:flex;flex-direction:column;gap:10px}
 .cach-nut{text-align:left;background:var(--giay2);border:1.5px solid var(--vien);border-radius:18px;padding:14px 16px;display:grid;grid-template-columns:52px 1fr auto;gap:2px 14px;align-items:center}
 .cach-nut:hover{border-color:var(--la)}
@@ -62,10 +55,6 @@ h1,h2,p{margin:0}
 .nut:hover{background:var(--rung2)}.nut:disabled{opacity:.6}
 .nut.phu{position:static;inset:auto;display:inline-block;background:transparent;color:var(--rung);box-shadow:inset 0 0 0 1.5px var(--rung2);animation:none}
 .hang{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.sau{display:flex;flex-direction:column;gap:10px}
-.sau button{display:flex;align-items:center;gap:16px;background:var(--giay2);border:1.5px solid var(--vien);border-radius:18px;padding:10px 16px;text-align:left;font-weight:600;font-size:17px;color:var(--rung)}
-.sau button:hover{border-color:var(--la)}
-.sau img{width:52px;height:54px;object-fit:contain}
 .man{position:fixed;inset:0;background:linear-gradient(rgba(18,40,28,.8),rgba(12,28,20,.9)),url(../assets/rung.webp) center/cover;color:#fdf8ea;animation:hien .4s}
 .man-dau{position:absolute;z-index:3;inset:0 0 auto;padding:calc(10px + env(safe-area-inset-top)) 14px 0;display:flex;justify-content:space-between;align-items:center}
 .man-dau h2{font:600 18px var(--ch)}
@@ -134,3 +123,6 @@ textarea{width:100%;font:inherit;font-size:17px;line-height:1.6;padding:16px;bor
 @media(max-height:640px){.hinh-lon{height:110px}.giua{gap:10px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}.la-troi.di{transition-duration:.01ms}}
 #ket .can-giup button{color:#7a4a12}
+.ket .hoi-them{margin-top:12px;font-weight:600;color:var(--rung)}.ket .lien{margin-top:10px}
+.bay{position:fixed;z-index:60;width:84px;height:84px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fffbe0 35%,rgba(214,255,150,.85) 60%,rgba(214,255,150,0) 72%);display:flex;align-items:center;justify-content:center}
+.bay img{width:58px;height:60px;object-fit:contain}

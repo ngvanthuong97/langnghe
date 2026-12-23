@@ -31,7 +31,7 @@
   function hoi() {
     if (dangDien) return;
     ketDong(); luot = {}; var g = el('div', 'mats');
-    ND.camXuc.forEach(function (c) { var b = mat(c); b.onclick = function () { luot = { c: c, da: [] }; mucDo(); }; g.appendChild(b); });
+    ND.camXuc.forEach(function (c) { var b = mat(c); b.onclick = function () { luot = { c: c }; gop(b.querySelector('img')); }; g.appendChild(b); });
     var ghi = el('p', 'nho ghi-chu'); ghi.append(Api.tuChoi() ? 'Bạn đã chọn không góp dữ liệu, cây sẽ không đổi. ' : Api.chung ? 'Câu trả lời được góp vào cây chung, không kèm tên bạn. ' : 'Câu trả lời chỉ nằm trên máy bạn. '); var a = el('a', '', 'Tìm hiểu thêm'); a.href = 'chinh-sach.html'; ghi.appendChild(a);
     moTo('Hôm nay bạn đang thấy thế nào?', 'Chọn khuôn mặt giống bạn nhất lúc này.', [g, lien('Mình chỉ muốn ngồi ngắm cây', ngam), ghi]);
   }
@@ -41,15 +41,9 @@
   }
   function mat(c, the) { var b = el(the || 'button', 'mat t-' + c.id); if (!the) b.type = 'button'; var s = el('span'); s.appendChild(anh(c.mat)); b.append(s, c.ten); return b; }
 
-  /* ---------- 2. Nhiều hay ít ---------- */
-  function mucDo() {
-    var d = el('div', 'muc-dau'); d.append(mat(luot.c, 'div'), el('p', 'loi-dan', luot.c.dap)); d.lastChild.style.fontSize = '18px';
-    var m = el('div', 'muc'); ND.mucDo.forEach(function (t, i) { var b = el('button'); b.type = 'button'; var l = el('i'); l.style.width = l.style.height = (18 + i * 8) + 'px'; b.append(l, el('span', '', t)); b.onclick = function () { luot.muc = i + 1; goiY(); }; m.appendChild(b); });
-    moTo('Cảm giác ấy đang nhiều chừng nào?', '', [d, m, lien('Chọn lại cảm xúc', hoi)]);
-  }
   function lien(t, f) { var b = el('button', 'lien', t); b.type = 'button'; b.onclick = f; return b; }
 
-  /* ---------- 3. Chọn một cách ---------- */
+  /* ---------- 3. Chọn một cách (nếu muốn) ---------- */
   var HINH = {
     donCui: '<path d="M12 40h28" stroke="#8a6040" stroke-width="9"/><path d="M18 8l17 25" stroke="#b28558" stroke-width="5"/><path d="M12 15L24 6l7 9-9 7z" fill="#90a0aa"/>',
     trong: '<path d="M20 28h12l2 16H18z" fill="#e8d3a6"/><path d="M6 29C6 14 15 8 26 8s20 6 20 21z" fill="#d95f4d"/><circle cx="19" cy="18" r="3.200" fill="#fff6e0"/><circle cx="32" cy="21" r="3.800" fill="#fff6e0"/>',
@@ -66,42 +60,51 @@
   function goiY(tatCa) {
     var ds = tatCa === true ? Object.keys(ND.cach) : luot.c.goi, d = el('div', 'cach'); ds.forEach(function (id) { d.appendChild(theCach(id)); });
     var noi = [d]; if (tatCa !== true) noi.push(lien('Xem tất cả các cách', function () { goiY(true); }));
-    if (!luot.da.length) noi.push(lien('Không cần đâu, mình chỉ muốn góp cảm xúc', function () { luot.cach = 'khong'; gop(luot.c.tot ? 'nhe' : 'vay'); }));
-    if (!luot.c.tot && luot.muc >= 4) noi.push(lien('Mình cần người giúp', function () { giup(); }));
+    if (!luot.c.tot) noi.push(lien('Mình cần người giúp', function () { giup(); }));
     moTo(luot.c.tot ? 'Giữ cảm giác này lâu thêm chút nhé' : 'Mình thử một cách nhé', luot.c.tot ? '' : 'Chọn cái nào bạn thấy vừa sức lúc này.', noi);
   }
 
   /* ---------- 4. Làm ---------- */
   function lam(id) {
-    luot.cach = id; phu.hidden = true; ket.hidden = true; day.classList.add('an'); Am.mo(); Cay.dung();
+    phu.hidden = true; ket.hidden = true; day.classList.add('an'); Am.mo(); Cay.dung();
     var dau = el('div', 'man-dau'), nh = el('div', 'man-nut'), am = nutAm(), g = el('button', '', 'Cần người giúp'), san = el('div', 'san'); g.type = 'button'; g.onclick = function () { giup(); };
     nh.append(am, g, nutThoi()); dau.append(el('h2', '', ND.cach[id].ten), nh); man.replaceChildren(san, dau); man.hidden = false; var xongRoi = false;
-    function ket1() { dongMan(); luot.da.push(id); hoiLai(); }
+    function ket1() { dongMan(); xongCach(); }
     donDep = Cach[id](san, function () { if (xongRoi) return; xongRoi = true; if (phu.hidden) ket1(); else choDong = ket1; }, loi, function () { giup(); }) || function () {};
   }
   function nutThoi() { var b = el('button', '', 'Dừng lại'); b.type = 'button'; b.onclick = thoiLam; return b; }
   function dongMan() { if (donDep) { donDep(); donDep = null; } man.hidden = true; man.replaceChildren(); Cay.tiep(); }
   function thoiLam() { choDong = null; dongMan(); goiY(); }            // bỏ giữa chừng thì cây không đổi
 
-  /* ---------- 5. Hỏi lại ---------- */
-  function hoiLai() {
-    var d = el('div', 'sau'), v = luot.c.tot, ds = v ? [['nhe', 'Vui hơn nữa', 'mat-vui'], ['vay', 'Vẫn dễ chịu như lúc nãy', 'mat-binhyen'], ['nang', 'Hơi chùng xuống', 'mat-khota']] : [['nhe', 'Nhẹ hơn một chút', 'mat-binhyen'], ['vay', 'Vẫn vậy', luot.c.mat], ['nang', 'Nặng hơn', 'mat-buon']];
-    ds.forEach(function (x) { var b = el('button'); b.type = 'button'; b.append(anh(x[2]), x[1]); b.onclick = function () { gop(x[0]); }; d.appendChild(b); });
-    moTo('Giờ bạn thấy sao rồi?', 'Cứ nói thật lòng nhé. Câu nào cũng giúp cây lớn lên.', [d], dongTo); day.classList.add('an');
+  /* ---------- 2. Cây nhận ngay, rồi mới hỏi có muốn giải toả ---------- */
+  function bay(img) {                       // khuôn mặt vừa chọn bay lên tán cây
+    var r = img && img.getBoundingClientRect();
+    return function () {
+      if (!r || !r.width || !document.body.animate || matchMedia('(prefers-reduced-motion:reduce)').matches) return Promise.resolve();
+      var d = el('div', 'bay'), x = r.left + r.width / 2, y = r.top + r.height / 2; d.appendChild(anh(luot.c.mat)); d.style.left = x + 'px'; d.style.top = y + 'px'; document.body.appendChild(d);
+      var dx = innerWidth / 2 - x, dy = innerHeight * .34 - y;
+      var a = d.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: 'translate(calc(-50% + ' + dx * .4 + 'px),calc(-50% + ' + (dy * .5 - 60) + 'px)) scale(1.15)', opacity: 1, offset: .45 }, { transform: 'translate(calc(-50% + ' + dx + 'px),calc(-50% + ' + dy + 'px)) scale(.2)', opacity: .2 }], { duration: 1300, easing: 'ease-in-out', fill: 'forwards' });
+      return new Promise(function (xong) { a.onfinish = a.oncancel = function () { d.remove(); xong(); }; });
+    };
   }
-
-  /* ---------- 6. Cây đổi ---------- */
-  function gop(sau) {
+  function gop(img) {
     if (dangDien) return;
-    var tot = luot.c.tot || sau === 'nhe', l = { truoc: luot.c.id, muc: luot.muc, cach: luot.cach, sau: sau, ket: tot ? 'tot' : 'xau' }, L = luot;
-    phu.hidden = true; day.classList.add('an'); dangDien = true; baoTin('Cây đang lắng nghe…'); Cay.lang(3);
-    Api.gop(l).then(function (r) {
-      baoTin('');
-      if (r.khongGhi) return hienKet(L, tot, sau, 'Bạn đã chọn không góp dữ liệu nên cây giữ nguyên.', []);
-      if (r.het) { Cay.dat(cay = r.cay); return hienKet(L, tot, sau, r.nghen ? 'Đang có rất nhiều người ghé cây nên lượt này chưa được tính.' : 'Hôm nay bạn đã góp đủ cho cây rồi. Bạn vẫn dùng các cách thư giãn bao lâu tuỳ thích.', []); }
-      cay = r.cay; if (window.Am) Am.baNot(!tot);
-      Cay.dien(r.ev, r.cay, function () { viet(); hienKet(L, tot, sau, ke(r.ev), r.ev); });
-    }).catch(function () { baoTin(''); hienKet(L, tot, sau, 'Mạng đang yếu nên chiếc lá này chưa tới được cây chung.', []); });
+    var tot = luot.c.tot, L = luot, bayLen = bay(img);
+    // muc, cach, sau: máy chủ vẫn đòi đủ trường nên gửi giá trị cố định
+    var l = { truoc: L.c.id, muc: 3, cach: 'khong', sau: tot ? 'nhe' : 'vay', ket: tot ? 'tot' : 'xau' };
+    var toi = bayLen(); phu.hidden = true; day.classList.add('an'); dangDien = true; Cay.lang(3); if (window.Am) Am.mo();
+    baoTin('Cây đang đón năng lượng của bạn…');
+    function xong(dau, chu) { dangDien = false; baoTin(''); hienGop(L, dau, chu); }
+    Promise.all([Api.gop(l), toi]).then(function (a) {
+      var r = a[0];
+      if (r.khongGhi) return xong('Cây nghe bạn rồi.', 'Bạn đã chọn không góp dữ liệu nên cây giữ nguyên.');
+      if (r.het) { Cay.dat(cay = r.cay); return xong('Cây nghe bạn rồi.', r.nghen ? 'Đang có rất nhiều người ghé cây nên lượt này chưa được tính.' : 'Hôm nay bạn đã góp đủ cho cây rồi. Bạn vẫn dùng các cách thư giãn bao lâu tuỳ thích.'); }
+      cay = r.cay; if (window.Am) Am.baNot(!tot); baoTin('');
+      var chu = ke(r.ev), hien = false;
+      function the() { if (hien) return; hien = true; dangDien = false; hienGop(L, 'Bạn vừa đóng góp một phần năng lượng nhỏ vào cây cảm xúc.', chu); }
+      Cay.dien(r.ev, r.cay, function () { dangDien = false; viet(); the(); });
+      setTimeout(the, 1400);                // đủ để thấy lá sáng lên, không bắt chờ cả màn diễn
+    }).catch(function () { xong('Cây nghe bạn rồi.', 'Mạng đang yếu nên chiếc lá này chưa tới được cây chung.'); });
   }
   function ke(ev) {                         // kể đúng những gì vừa đổi trên cây
     var n = { them: 0, sang: 0, vang: 0, giu: 0 }, qua = '', hai = 0, moc = 0, p = [];
@@ -115,15 +118,22 @@
     if (hai) s += ' Tibo và Wisp vừa hái ' + hai + ' quả chín.'; if (moc) s += ' Cây có thêm: ' + ND.moc[moc - 1] + '!'; else if (cay.moc < 6) s += ' ' + conLai() + '.'; return s;
   }
   function conLai() { var k = cay.moc, t = ND.moc[k]; return 'Còn ' + Math.max(1, Api.mocs()[k] - cay.hai) + ' quả nữa: ' + (t.indexOf('Suối Gương') ? t.charAt(0).toLowerCase() + t.slice(1) : t); }
-  function hienKet(L, tot, sau, chu, ev) {
-    dangDien = false; var d = el('div'), h = el('div', 'hang'); d.append(el('p', 'loi-dan', chon(ND.xong[L.c.id][sau])), el('p', 'nho', chu));
-    if (!L.c.tot && (L.muc === 5 || sau === 'nang')) { // lúc nặng nhất luôn có đường tới người giúp
-      var k = el('p', 'nho can-giup', 'Nếu bạn đang nghĩ đến việc làm hại mình, hãy gọi ngay cho một người bạn tin hoặc số 115, và đừng ở một mình lúc này nhé. '), g = el('button', '', 'Mình cần người giúp');
-      g.type = 'button'; g.onclick = function () { giup(); }; k.appendChild(g); d.appendChild(k);
-    }
-    if (!tot) h.append(nut('Thử một cách khác', function () { luot = L; goiY(); }), nut('Ngồi ngắm cây', ketDong, true)); else h.append(nut('Lưu ảnh cây', chiaSe), nut('Ngồi ngắm cây', ketDong, true));
-    d.appendChild(h); ket.replaceChildren(d); ket.setAttribute('role', 'status'); ket.hidden = false;
-    if (!L.c.tot && L.muc === 5 && sau === 'nang') giup(true);
+  function theKet(noi) { var d = el('div'); noi.forEach(function (n) { d.appendChild(n); }); ket.replaceChildren(d); ket.setAttribute('role', 'status'); ket.hidden = false; day.classList.add('an'); }
+  function canGiup(L) {                     // cảm xúc nặng: luôn có đường tới người giúp
+    if (L.c.tot) return el('span');
+    var k = el('p', 'nho can-giup', 'Thấy quá sức, hay đang nghĩ đến việc làm hại mình? '), g = el('button', '', 'Mình cần người giúp');
+    g.type = 'button'; g.onclick = function () { giup(); }; k.appendChild(g); return k;
+  }
+  function hienGop(L, dau, chu) {
+    if (luot !== L || !man.hidden || !phu.hidden) return;
+    var h = el('div', 'hang');
+    h.append(nut(L.c.tot ? 'Có, tiếp thêm cho mình' : 'Có, giúp mình nhẹ bớt', function () { luot = L; goiY(); }), nut('Ngồi ngắm cây', ketDong, true));
+    theKet([el('p', 'loi-dan', dau), el('p', 'nho', chu), el('p', 'hoi-them', L.c.tot ? 'Bạn có muốn thêm chút động lực, giữ niềm vui này lâu hơn không?' : L.c.dap + ' Bạn có muốn giải toả một chút không?'), h, canGiup(L)]);
+  }
+  function xongCach() {
+    var L = luot, h = el('div', 'hang');
+    h.append(nut('Thử một cách khác', function () { luot = L; goiY(); }), nut('Ngồi ngắm cây', ketDong, true));
+    theKet([el('p', 'loi-dan', chon(ND.xong[L.c.tot ? 'tot' : 'xau'])), h, lien('Lưu ảnh cây', chiaSe), canGiup(L)]);
   }
   function ketDong() { ket.hidden = true; day.classList.remove('an'); }
 
@@ -140,7 +150,7 @@
   /* ---------- Về cây ---------- */
   function tin() {
     var d = el('div', 'tin'), m = Api.mocs(), s = LuatCay.dem(cay), u = el('ul', 'moc-ds');
-    d.append(el('p', '', 'Cả rừng chỉ có một cây này. Ai ghé cũng để lại một chút. Khi bạn nhẹ lòng hơn, cây thêm lá xanh. Khi vẫn còn nặng, cây giữ giùm bạn một chiếc lá vàng, vài ngày sau lá tự xanh lại. Bạn không làm cây đau đâu.'),
+    d.append(el('p', '', 'Cả rừng chỉ có một cây này. Ai ghé cũng để lại một chút. Bạn góp niềm vui hay bình yên, cây thêm lá xanh. Bạn góp điều đang nặng, cây giữ giùm một chiếc lá vàng, vài ngày sau lá tự xanh lại. Bạn không làm cây đau đâu.'),
       el('p', '', 'Lượt kể nào cũng giúp quả lớn lên, dù bạn vui hay buồn. Quả lớn dần từ xanh sang cam, chín thì đỏ. Đủ quả chín, Tibo và Wisp sẽ hái, cây lớn thêm và quanh gốc có thêm chỗ ngồi chơi.'),
       el('h3', '', 'Cây lúc này'), el('p', '', s.xanh + s.non + ' lá xanh, ' + s.vang + ' lá vàng. ' + s.dang + ' quả đang lớn, ' + s.chin + ' quả đã chín. Đã hái ' + cay.hai + ' quả.'), el('h3', '', 'Những mốc của cây'));
     ND.moc.forEach(function (t, i) { var l = el('li'); l.append(el('span', '', t), cay.moc > i ? el('span', 'roi', 'Đã có') : el('span', '', m[i] + ' quả')); u.appendChild(l); }); d.append(u, el('h3', '', 'Dữ liệu của bạn'));

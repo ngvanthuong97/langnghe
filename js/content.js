@@ -10,7 +10,6 @@ var ND = {
     { id: 'codon', ten: 'Cô đơn', mat: 'mat-codon', goi: ['loitute', 'guiloi', 'thala'], dap: 'Bạn không phải người duy nhất từng thấy cô đơn đâu.' },
     { id: 'khota', ten: 'Khó tả', mat: 'mat-khota', goi: ['tho', 'thala', 'domdom'], dap: 'Chưa gọi được tên cũng không sao.' }
   ],
-  mucDo: ['Thoáng qua', 'Hơi hơi', 'Vừa vừa', 'Khá nhiều', 'Rất nhiều'],
   cach: {
     donCui: { ten: 'Đi đốn củi', mota: 'Chẻ củi trong trò chơi cùng Tibo, rồi ngồi thở bên bếp lửa', phut: '2 phút' },
     trong: { ten: 'Trống Nấm', mota: 'Gõ thỏa thích, rồi theo nhịp chậm dần', phut: '1 phút' },
@@ -32,49 +31,10 @@ var ND = {
     'Lỗi lầm hôm nay không phải là con người bạn.', 'Mong bạn gặp một điều dễ thương trước khi hết ngày.', 'Bạn được phép nghỉ ngơi.',
     'Bạn không một mình dưới gốc cây này.', 'Những điều nhỏ bạn làm hôm nay vẫn có ý nghĩa.', 'Mong ai đó nói với bạn một câu thật dịu dàng hôm nay. Nếu chưa ai nói, câu này dành cho bạn.'
   ],
-  // Lời cây đáp lại, theo cảm xúc lúc đầu và cảm giác sau đó: nhe = nhẹ hơn, vay = vẫn vậy, nang = nặng hơn.
-  // Nguyên tắc: không khen chê, không giục, không hứa sẽ hết buồn.
+  // Lời cây nói sau khi làm xong một cách. Không hỏi lại, không đoán hộ người ta thấy sao.
   xong: {
-    vui: {
-      nhe: ['Niềm vui của bạn vừa lan ra khắp tán cây.', 'Cả khu rừng nghe thấy niềm vui của bạn.'],
-      vay: ['Vui một chút cũng là vui. Cây giữ lại giúp bạn nhé.', 'Cảm ơn bạn đã mang niềm vui tới gốc cây.'],
-      nang: ['Niềm vui có lúc chùng xuống một chút, không sao cả.', 'Cảm ơn bạn đã nói thật. Cây vẫn nhớ niềm vui lúc nãy.']
-    },
-    binhyen: {
-      nhe: ['Bạn vừa để lại một khoảng lặng thật đẹp cho rừng.', 'Lá trên cành cũng khẽ lặng theo bạn.'],
-      vay: ['Bình yên thì cứ để nó ở yên đấy thôi.', 'Cây cũng thích ngồi yên thế này cùng bạn.'],
-      nang: ['Mặt hồ yên có lúc cũng gợn sóng. Cây vẫn ở cạnh bạn.', 'Nếu có điều gì vừa ghé qua, bạn cứ ngồi lại đây nhé.']
-    },
-    buon: {
-      nhe: ['Nỗi buồn vừa nhẹ đi một chút rồi. Mình đi từ từ thôi.', 'Cảm ơn bạn đã ở lại với mình tới cuối.'],
-      vay: ['Chưa nhẹ hơn cũng không sao. Bạn không cần phải nhẹ hơn ngay.', 'Buồn cần thời gian. Bạn cứ thong thả.'],
-      nang: ['Cảm ơn bạn đã nói thật. Nặng quá thì để cây đỡ cùng.', 'Có những nỗi buồn cần thêm một người ở cạnh. Bạn thử gọi cho ai đó mình tin nhé.']
-    },
-    gian: {
-      nhe: ['Cơn giận đã có chỗ để dịu xuống.', 'Lửa đã dịu bớt, chỉ còn hơi ấm.'],
-      vay: ['Vẫn còn giận cũng được. Giận không làm bạn thành người xấu.', 'Cơn giận chưa đi thì mình cứ ngồi cạnh nó một lát.'],
-      nang: ['Giận nhiều thường là vì có điều gì đó làm bạn đau. Cây nghe bạn.', 'Mình tạm lùi ra xa chuyện đó một chút, đặt xuống những thứ có thể làm đau người khác, uống ngụm nước cũng được.']
-    },
-    lo: {
-      nhe: ['Nếu hơi thở đã chậm lại một chút, vậy là đủ cho lúc này.', 'Nỗi lo vừa nhỏ đi một chút. Vậy là đủ cho lúc này.'],
-      vay: ['Lo thì cứ lo, bạn vẫn có thể ngồi đây một lát.', 'Điều đang lo chưa cần giải quyết ngay bây giờ đâu.'],
-      nang: ['Đặt hai bàn chân xuống đất nhé. Bạn đang ở đây, cây cũng ở đây.', 'Lo nhiều quá thì đừng lo một mình. Kể cho một người bạn tin nhé.']
-    },
-    met: {
-      nhe: ['Bạn vừa cho mình nghỉ một lát rồi.', 'Nhẹ người hơn rồi thì cứ thong thả nhé.'],
-      vay: ['Một lát có khi chưa đủ. Khi có thể, hãy cho mình nghỉ thêm nhé.', 'Bạn không cần phải khỏe lại ngay.'],
-      nang: ['Nếu hôm nay nặng quá, đặt bớt xuống gốc cây này nhé.', 'Khi có thể, hãy cho mình nghỉ thêm. Mệt kéo dài hoặc kèm triệu chứng lạ thì nên đi khám nhé.']
-    },
-    codon: {
-      nhe: ['Có cây ở đây cùng bạn, và gốc cây này luôn có chỗ cho bạn.', 'Cảm ơn bạn đã ghé gốc cây.'],
-      vay: ['Bạn cứ ngồi đây, không cần nói gì thêm.', 'Cũng có người từng ngồi đây và thấy giống bạn.'],
-      nang: ['Cô đơn nặng lắm. Bạn thử nhắn cho một người, chỉ một câu ngắn thôi cũng được.', 'Cây ở đây với bạn. Và có những người thật cũng muốn nghe bạn.']
-    },
-    khota: {
-      nhe: ['Chưa cần gọi tên, nhẹ đi một chút là được rồi.', 'Cây nghe thấy bạn rồi, dù bạn chưa nói thành lời.'],
-      vay: ['Không hiểu mình đang thấy gì cũng là chuyện bình thường.', 'Cứ để cảm giác ấy ngồi cạnh mình một lát.'],
-      nang: ['Khó gọi tên mà lại nặng thì mệt lắm. Cây đỡ cùng bạn nhé.', 'Bạn có thể viết ra vài chữ, hoặc kể cho một người bạn tin.']
-    }
+    tot: ['Mong niềm vui này ở lại với bạn lâu thêm một chút.', 'Bạn vừa dành cho mình một khoảng thật đẹp.', 'Mang chút ấm áp này theo bạn nhé.'],
+    xau: ['Bạn vừa dành cho mình một khoảng nghỉ. Nhẹ được chút nào hay chút đó.', 'Chưa nhẹ hơn cũng không sao. Bạn cứ thong thả.', 'Cảm ơn bạn đã ở lại với mình tới đây.']
   },
   moc: ['Đèn đom đóm', 'Cây lớn cấp 2', 'Xích đu và bàn trà nấm', 'Cây lớn cấp 3', 'Suối Gương và cây cầu', 'Cây cổ thụ']
 };
