@@ -13,3 +13,4 @@ window.LANGNGHE.APPS_SCRIPT_URL = '';
 })();
 window.LANGNGHE.riuTay = true;
 window.LANGNGHE.riuMoi = true;
+window.LANGNGHE.chamMoi = true;

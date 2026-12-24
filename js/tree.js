@@ -6,7 +6,7 @@ var Cay = (function () {
   var CAP = { 1: { tan: .84, than: .8, la: .78 }, 2: { tan: .9, than: .95, la: .9 }, 3: { tan: .91, than: 1.12, la: 1.0 }, 4: { tan: .93, than: 1.32, la: 1.1 } };
   var ANH = {
     rung: 'assets/rung.webp', tibo: 'assets/tibo-cuoi.webp', tiboNghe: 'assets/tibo-nghe.webp', tiboChi: 'assets/tibo-chi.webp',
-    wisp: 'assets/wisp-chao.webp', wispNgu: 'assets/wisp-ngu.webp', wispAn: 'assets/wisp-an.webp',
+    wisp: 'assets/wisp-chao.webp', wispNhay: 'assets/wisp-nhay.webp', wispNgu: 'assets/wisp-ngu.webp', wispAn: 'assets/wisp-an.webp',
     // khung 1000x1040, cùng toạ độ với cây
     than1: 'assets/than-1.webp', than2: 'assets/than-2.webp', than3: 'assets/than-3.webp', than4: 'assets/than-4.webp',
     qua1: 'assets/qua-1.webp', qua2: 'assets/qua-2.webp', qua3: 'assets/qua-3.webp', qua4: 'assets/qua-4.webp',
@@ -278,7 +278,13 @@ var Cay = (function () {
   function nhanVat(g, ten, x, y, h, lat, t, pha, nhay) {
     var a = hinh[ten]; if (!a) return; var w = h * a.width / a.height, tho = 1 + Math.sin(t * 1.5 + pha) * .008;
     bong(g, x, y, w * .62, h * .06 + 4);
-    var len = 0, ngang = 1;   // được chạm: nhún xuống rồi nhảy lên, chạm đất hơi bẹp
+    var len = 0, ngang = 1, nghieng = 0;
+    if (nhay > 0 && !giam && ten.indexOf('wisp') === 0 && window.LANGNGHE.chamMoi && hinh.wispNhay) {
+      var v_ = 1 - nhay / NHAYW, nen = v_ < .18 ? Math.sin(v_ / .18 * Math.PI * .5) : v_ > .82 ? Math.sin((v_ - .82) / .18 * Math.PI) : 0, bay = v_ >= .18 && v_ <= .82 ? Math.sin((v_ - .18) / .64 * Math.PI) : 0;
+      bong(g, x, y, w * (.62 - .2 * bay), h * .06 + 4 - 3 * bay);
+      if (v_ >= .18 && v_ <= .82) { a = hinh.wispNhay; var hn = h * 1.18; w = hn * a.width / a.height; h = hn; nghieng = Math.sin((v_ - .18) / .64 * Math.PI * 2) * .07; }
+      g.save(); g.translate(x, y - bay * h * .42); g.rotate(nghieng); g.scale(1 + nen * .12 - bay * .03, 1 - nen * .16 + bay * .04); g.drawImage(a, -w / 2, -h, w, h); g.restore(); return;
+    }   // được chạm: nhún xuống rồi nhảy lên, chạm đất hơi bẹp
     if (nhay > 0 && !giam) { var u = 1 - nhay / NHAY, v = Math.sin(Math.min(1, u * 1.25) * Math.PI), bep = u < .12 || u > .8 ? Math.sin((u < .12 ? u / .12 : (u - .8) / .2) * Math.PI) : 0; len = v * h * .22; tho *= 1 - bep * .12 + v * .05; ngang = 1 + bep * .1; }
     g.save(); g.translate(x, y - len); g.scale((lat ? -1 : 1) * ngang, tho); g.drawImage(a, -w / 2, -h, w, h); g.restore();
   }
@@ -308,13 +314,17 @@ var Cay = (function () {
     var k = 'toi' + ten; if (!la_sp[k]) { var d = tao(c.width, c.height), g = d.getContext('2d'); g.drawImage(c, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(12,40,30,.26)'; g.fillRect(0, 0, c.width, c.height); la_sp[k] = d; }
     return la_sp[k];
   }
+  var noiCham = { x: 500, y: 430 };
+  function song(p) { var d = Math.hypot(p.x - noiCham.x, p.y - noiCham.y), tt = (LAC - lac) - d / 650; return { t: tt, m: tt <= 0 ? 0 : Math.exp(-d / 230) * Math.max(0, 1 - tt / .75) }; }
   function veLa(g, i, t) {
     var st = mauLa(i); if (!st) return;
     var l = la[i], p = P(l), gio = Math.sin(t * .9 + p.x * .008) * .5 + Math.sin(t * 1.7 + l.pha) * .5, a = l.goc + gio * (giam ? .01 : .05), k = l.to * (st === 4 ? .8 : 1) * .5 * CAP[cap()].la, hu = null;
     for (var z = 0; z < hieu.length; z++) if (hieu[z].i === i && hieu[z].loai === 'la') hu = hieu[z];
     if (hu) k *= 1 + Math.sin(Math.min(1, hu.t / .7) * Math.PI) * .35;
     var c = la_sp[st + '' + l.kieu + l.sac], lx = 0;
-    if (lac > 0 && !giam) { var m = lac / LAC; a += Math.sin((LAC - lac) * 19 + l.pha) * .42 * m; lx = Math.sin((LAC - lac) * 15 + l.pha * .5) * 8 * m; }
+    if (lac > 0 && !giam) {
+      if (window.LANGNGHE.chamMoi) { var s_ = song(p); a += Math.sin(s_.t * 18 + l.pha * .4) * .75 * s_.m; lx = Math.sin(s_.t * 14) * 17 * s_.m; }
+      else { var m = lac / LAC; a += Math.sin((LAC - lac) * 19 + l.pha) * .42 * m; lx = Math.sin((LAC - lac) * 15 + l.pha * .5) * 8 * m; } }
     g.save(); g.translate(p.x + gio * 2.2 + lx, p.y); g.rotate(a); g.scale(k, k); g.drawImage(l.sau ? toi(c, st + '' + l.kieu + l.sac) : c, -c.width / 2, -c.height / 2); g.restore();
   }
   function veCumHoa(g, x, y, k) {
@@ -328,6 +338,7 @@ var Cay = (function () {
     var st = s.qua[i]; if (st === '0') return;
     var q = quaCho[i], p = P(q), a = Math.sin(t * 1.1 + q.pha) * .06, k = 1;
     for (var z = 0; z < hieu.length; z++) if (hieu[z].i === i && hieu[z].loai === 'qua') k = 1 + Math.sin(Math.min(1, hieu[z].t / .8) * Math.PI) * .4;
+    if (lac > 0 && !giam && window.LANGNGHE.chamMoi) { var s_ = song(p); a += Math.sin(s_.t * 11) * .35 * s_.m; }
     if (st === '5') { veCumHoa(g, p.x + a * 30, p.y - 8, k * 1.18); return; }
     g.strokeStyle = '#5a4028'; g.lineWidth = 2; g.beginPath(); g.moveTo(p.x, p.y - 44); g.lineTo(p.x, p.y - 26); g.stroke();
     g.save(); g.translate(p.x, p.y - 30); g.rotate(a); g.scale(k, k); if (st === '1' || st === '2') { g.shadowColor = 'rgba(255,255,215,.95)'; g.shadowBlur = 9 * dpr; } g.drawImage(qua_sp[st], -40, -10, 80, 80); g.restore();
@@ -363,7 +374,7 @@ var Cay = (function () {
     g.globalCompositeOperation = 'source-over';
   }
   /* ---------- chạm vào Tibo, Wisp, cây ---------- */
-  var NHAY = .75, LAC = 1.1, nhayTibo = 0, nhayWisp = 0, lac = 0, nhip = 0;
+  var NHAY = .75, NHAYW = .95, LAC = 1.1, nhayTibo = 0, nhayWisp = 0, lac = 0, nhip = 0;
   function veDom(g, loai) {
     if (loai === 'tim') { g.fillStyle = '#ff7f8f'; g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, 9); g.bezierCurveTo(-18, -3, -10, -17, 0, -7); g.bezierCurveTo(10, -17, 18, -3, 0, 9); g.fill(); g.stroke(); }
     else if (loai === 'sao') { g.fillStyle = '#fff1a8'; g.shadowColor = 'rgba(255,230,140,.9)'; g.shadowBlur = 10 * dpr; g.beginPath(); for (var i = 0; i < 8; i++) { var r = i % 2 ? 4 : 13, a = i * Math.PI / 4; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.fill(); }
@@ -383,12 +394,13 @@ var Cay = (function () {
     if (am) am.mo(); nhip++;
     if (ai === 'tibo') { if (nhayTibo > 0) return; nhayTibo = NHAY; thoai = thoai || { tibo: 'tiboChi', t: 1.4 }; tungDom('tim', 268, 850, 6); loe({ x: 268, y: 940 }, '255,190,170', 130, .6); if (am) am.dinh(2 + nhip % 3); }
     else if (ai === 'wisp') {
-      if (nhayWisp > 0) return; nhayWisp = NHAY;
+      if (nhayWisp > 0) return; nhayWisp = window.LANGNGHE.chamMoi ? NHAYW : NHAY;
       if (ngu) { tungDom('z', 730, 920, 3); loe({ x: 712, y: 990 }, '170,200,255', 120, .6); }
+      else if (window.LANGNGHE.chamMoi) { tungDom('sao', 712, 862, 4); loe({ x: 712, y: 960 }, '255,240,160', 110, .2); }
       else { tungDom('sao', 712, 910, 8); loe({ x: 712, y: 970 }, '255,240,160', 130, .7); }
       if (am) am.dinh(5 + nhip % 3);
     } else {
-      if (lac > LAC - .35) return; lac = LAC;
+      if (lac > LAC - .35) return; lac = LAC; noiCham = { x: x, y: y };
       if (am) am.dinh(nhip % 2);
     }
     if (!chay) ve();
