@@ -7,7 +7,8 @@ var Am = (function () {
     // iPhone để im lặng thì tắt luôn Web Audio; 'playback' cho phát như app nghe nhạc (iOS 16.4 trở lên), muốn tắt thì bấm nút loa
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
     ac = new A(); chinh = ac.createGain(); chinh.gain.value = bat ? .9 : 0;
-    var nen = ac.createDynamicsCompressor(); chinh.connect(nen); nen.connect(ac.destination);
+    // ra: mức to chung của cả app, đặt sau bộ nén (bộ nén tự bù âm lượng nên hạ trước nó không ăn thua). Muốn to nhỏ thì chỉnh số này
+    var nen = ac.createDynamicsCompressor(), ra = ac.createGain(); ra.gain.value = .22; chinh.connect(nen); nen.connect(ra); ra.connect(ac.destination);
     var n = ac.sampleRate * 3.2, ir = ac.createBuffer(2, n, ac.sampleRate);
     for (var c = 0; c < 2; c++) { var d = ir.getChannelData(c), t = 0; for (var i = 0; i < n; i++) { t = t * .6 + (Math.random() * 2 - 1) * .4; d[i] = t * Math.pow(1 - i / n, 2.6); } }
     vang = ac.createConvolver(); vang.buffer = ir; var g = ac.createGain(); g.gain.value = .9; vang.connect(g); g.connect(chinh);
