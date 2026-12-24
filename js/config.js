@@ -5,8 +5,8 @@ window.LANGNGHE = {
   APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbxJJ7hvCiykgUi52IQEEweso7CDzbFIWO78GsYdPdWckrdDeU8AIC7PZ53N4vUwN5hH/exec',
 
   // Dòng chữ nhỏ ở góc ảnh chia sẻ và đường dẫn khi bấm Chia sẻ
-  SITE_LABEL: 'ngvanthuong97.github.io/langnghe',
-  SITE_URL: 'https://ngvanthuong97.github.io/langnghe/',
+  SITE_LABEL: 'tiboworld.com/langnghe',
+  SITE_URL: 'https://tiboworld.com/langnghe/',
 
   // Bao lâu tải lại cây chung một lần khi đang xem (giây)
   LAM_MOI: 60
