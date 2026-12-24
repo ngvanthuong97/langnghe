@@ -47,11 +47,12 @@ var Cach = (function () {
     // bản thử: hai tay cầm rìu nhìn từ phía người chơi (ảnh Bin vẽ); chưa bật thì dùng rìu cũ
     var TAY = window.LANGNGHE && window.LANGNGHE.riuTay, tay = null, giu = 0;
     if (TAY) { var anhTay = new Image(); anhTay.onload = function () { tay = anhTay; }; anhTay.src = 'assets/riu-tay.webp'; }
-    function veTay(x) {   // tay nằm sát mép dưới, cán dài vươn tới khúc củi; bổ xuống thì tay hạ và cán thu ngắn cho ra chiều sâu
-      var k = Math.min(b.w, 520) / 1152 * .82, rong = 1152 * k, cao = 2488 * k, chamY = b.h * .6 - 82, mui = 2168 * k;   // mui: mũi lưỡi rìu cách đáy ảnh
-      var dGio = b.h + 80, dBo = b.h + 122, sBo = (dBo - chamY) / mui;
-      function ve(u, mo) { var d = dGio + (dBo - dGio) * u, sy = 1 + (sBo - 1) * u; g.save(); g.globalAlpha = mo; g.translate(x - 62 * k, d); g.rotate(-.075 + .03 * u); g.drawImage(tay, -rong / 2, -cao * sy, rong, cao * sy); g.restore(); }
-      if (dap > .35) ve(riu * .4, .22);   // vệt nhoè lúc đang bổ
+    // Ảnh 1192x2788 (tính theo cỡ gốc). Tay dưới là trục vung, nằm sát đáy màn hình; lúc nghỉ rìu ngả sang phải để lộ trọn khúc củi
+    function veTay(x) {
+      var k = Math.min(b.w, 520) / 1152 * .66, tx = 560, ty = 2188, dai = 1870 * k, chamY = b.h * .6 - 82;   // dai: từ trục vung tới mũi lưỡi
+      var pGio = b.h - 56, pBo = b.h - 22, sGio = 1.08, sBo = (pBo - chamY) / dai;
+      function ve(u, mo) { g.save(); g.globalAlpha = mo; g.translate(x - 95 * k, pGio + (pBo - pGio) * u); g.rotate(.27 - .35 * u); g.scale(1, sGio + (sBo - sGio) * u); g.drawImage(tay, -tx * k, -ty * k, 1192 * k, 2788 * k); g.restore(); }
+      if (dap > .35) { ve(riu * .3, .18); ve(riu * .65, .28); }   // vệt nhoè theo đường vung
       ve(riu, 1);
     }
     function khucGo(x, y, w, h, nut) {
@@ -102,8 +103,8 @@ var Cach = (function () {
         if (pha === 'bo') { var len = (1 - vaoMoi) * -60; g.globalAlpha = vaoMoi; khucGo(x, y + len, 92, 112, nhat / KHUC[k][0]); g.globalAlpha = 1;
           if (k === 0 && nhat === 0) { var hu = (t * .9) % 1; g.strokeStyle = 'rgba(255,226,150,' + (1 - hu) + ')'; g.lineWidth = 5; g.beginPath(); g.arc(x, y - 58, 50 + hu * 50, 0, 7); g.stroke(); }   // chỉ chỗ chạm cho nhát đầu
           if (KHUC[k][1] > .4) { var u = Math.max(0, cho / choMax), R = 74 + u * 90; g.strokeStyle = u > 0 ? 'rgba(255,226,150,.55)' : 'rgba(255,226,150,1)'; g.lineWidth = u > 0 ? 3 : 6; g.beginPath(); g.arc(x, y - 58, R, 0, 7); g.stroke(); } }
-        if (dap > 0) { var cu = dap; dap -= dt * 6.5; if (cu > .35 && dap <= .35) trung(); }
-        giu -= dt; riu += ((dap > .35 || giu > 0 ? 1 : 0) - riu) * Math.min(1, dt * 34); if (pha === 'bo') TAY ? tay && veTay(x) : veRiu(x + 8 + (1 - riu) * 46, y - 172 + riu * 6 - (1 - riu) * 84, (1 - riu) * -.95 + .08);
+        if (dap > 0) { var cu = dap; dap -= dt * (TAY ? 5 : 6.5); if (cu > .35 && dap <= .35) trung(); }
+        giu -= dt; riu += ((dap > .35 || giu > 0 ? 1 : 0) - riu) * Math.min(1, dt * (TAY ? 24 : 34)); if (pha === 'bo') TAY ? tay && veTay(x) : veRiu(x + 8 + (1 - riu) * 46, y - 172 + riu * 6 - (1 - riu) * 84, (1 - riu) * -.95 + .08);
       } else {
         var n = b.h * .84; for (i = 0; i < 3; i++) { var q = g.createRadialGradient(x, n - 40, 10, x, n - 40, 260); q.addColorStop(0, 'rgba(255,170,70,' + (.2 + .04 * Math.sin(t * 7 + i)) + ')'); q.addColorStop(1, 'rgba(255,150,60,0)'); g.fillStyle = q; g.fillRect(0, n - 320, b.w, b.h); }
         [[-1, .5], [1, -.5], [0, .08]].forEach(function (z) { g.save(); g.translate(x + z[0] * 26, n); g.rotate(z[1]); g.fillStyle = '#5b3c26'; g.fillRect(-66, -10, 132, 20); g.fillStyle = '#e3bd85'; g.beginPath(); g.ellipse(66, 0, 5, 10, 0, 0, 7); g.fill(); g.restore(); });
