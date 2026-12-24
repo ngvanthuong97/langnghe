@@ -48,11 +48,11 @@ var Cach = (function () {
     var TAY = window.LANGNGHE && window.LANGNGHE.riuTay, tay = null, giu = 0;
     if (TAY) { var anhTay = new Image(); anhTay.onload = function () { tay = anhTay; }; anhTay.src = 'assets/riu-tay.webp'; }
     function veTay(x) {   // gốc tay đứng yên ở mép dưới, cả cánh tay co lại khi bổ xuống cho ra chiều sâu
-      var sx = Math.min(b.w, 520) / 720 * 1.1, dich = b.h + 14, chamY = b.h * .6 - 82;
-      var yBo = (dich - chamY) / 700, yGio = yBo * 1.22, sy = yGio + (yBo - yGio) * riu;
-      g.save(); g.translate(x - 30 * sx, dich); g.rotate(-.09 * (1 - riu));
-      if (dap > .35) { g.globalAlpha = .25; g.drawImage(tay, -360 * sx, -905 * yGio * .9, 720 * sx, 905 * yGio * .9); g.globalAlpha = 1; }   // vệt nhoè lúc đang bổ
-      g.drawImage(tay, -360 * sx, -905 * sy, 720 * sx, 905 * sy); g.restore();
+      var sx = Math.min(b.w, 520) / 720 * 1.15, dich = b.h + 14, chamY = b.h * .6 - 82;
+      var yBo = (dich - chamY) / 730, yGio = yBo * 1.22, sy = yGio + (yBo - yGio) * riu;
+      g.save(); g.translate(x - 8 * sx, dich); g.rotate(-.06 - .05 * (1 - riu));
+      if (dap > .35) { g.globalAlpha = .25; g.drawImage(tay, -360 * sx, -930 * yGio * .9, 720 * sx, 930 * yGio * .9); g.globalAlpha = 1; }   // vệt nhoè lúc đang bổ
+      g.drawImage(tay, -360 * sx, -930 * sy, 720 * sx, 930 * sy); g.restore();
     }
     function khucGo(x, y, w, h, nut) {
       var c = g.createLinearGradient(x - w / 2, 0, x + w / 2, 0); c.addColorStop(0, '#4c3322'); c.addColorStop(.6, '#8a6040'); c.addColorStop(1, '#b28558'); g.fillStyle = c;
