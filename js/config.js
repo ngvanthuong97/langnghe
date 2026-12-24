@@ -9,5 +9,8 @@ window.LANGNGHE = {
   SITE_URL: 'https://ngvanthuong97.github.io/langnghe/',
 
   // Bao lâu tải lại cây chung một lần khi đang xem (giây)
-  LAM_MOI: 60
+  LAM_MOI: 60,
+
+  // Trò đốn củi: hai tay cầm rìu nhìn từ phía người chơi. Đặt false để quay lại rìu cũ
+  riuTay: true
 };
