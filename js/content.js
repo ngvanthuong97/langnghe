@@ -19,7 +19,7 @@ var ND = {
     dentroi: { ten: 'Thả đèn trời', mota: 'Gửi một điều mong lên trời, nhìn đèn bay xa', phut: '1 phút' },
     loitute: { ten: 'Đọc lời tử tế', mota: 'Những câu người ghé trước để lại', phut: '1 phút' },
     guiloi: { ten: 'Gửi lời tử tế', mota: 'Để lại một câu tử tế cho người ghé sau', phut: '1 phút' },
-    domdom: { ten: 'Gom đom đóm', mota: 'Chạm nhẹ để đom đóm bay vào lọ', phut: '1 phút' },
+    domdom: { ten: 'Gom đom đóm', mota: 'Chạm nhẹ để đom đóm bay lên thành đàn', phut: '1 phút' },
     hopvui: { ten: 'Lọ niềm vui', mota: 'Ghi lại một điều vui, cất vào lọ của riêng bạn', phut: '1 phút' }
   },
   // Câu viết sẵn: người dùng chỉ chọn, không gõ, nên không có lời ác ý. Thêm câu mới ở cuối, đừng đổi thứ tự.
