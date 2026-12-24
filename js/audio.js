@@ -99,6 +99,7 @@ var Am = (function () {
     bat: function (v) { if (v === undefined) return bat; bat = v; if (ac) chinh.gain.linearRampToValueAtTime(v ? .9 : 0, ac.currentTime + .2); },
     nhacNho: function (v) { if (v === undefined) return nho; nho = v; if (ac) nhacBus.gain.linearRampToValueAtTime(v ? .45 : 1, ac.currentTime + .3); },
     bo: function (manh) { if (!mo()) return; var t = ac.currentTime; tiengNgan(1100 + Math.random() * 500, .09, .55 * manh); not(105 + Math.random() * 20, t, .16, .55 * manh, 'triangle', null, 500); },
+    vut: function () { if (!mo()) return; var n = nhieu(chinh, 'bandpass', 500, 1.4, 0), t = ac.currentTime; n.g.gain.setValueAtTime(0, t); n.g.gain.linearRampToValueAtTime(.3, t + .07); n.g.gain.linearRampToValueAtTime(0, t + .16); n.f.frequency.linearRampToValueAtTime(1600, t + .14); n.s.stop(t + .2); },
     nut: function () { if (!mo()) return; tiengNgan(2300, .16, .4); tiengNgan(700, .22, .5); },
     trong: function (i, to) { if (!mo()) return; var f = [98, 130.8, 164.8, 196][i], t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(f * 1.7, t); o.frequency.exponentialRampToValueAtTime(f, t + .07); g.gain.setValueAtTime(.7 * (to || 1), t); g.gain.exponentialRampToValueAtTime(.0001, t + .55); o.connect(g); g.connect(chinh); g.connect(vang); o.start(t); o.stop(t + .6); tiengNgan(500, .04, .2); },
     dinh: function (i) { if (!mo()) return; not([N.C5, N.D5, N.E5, N.G5, N.A4 * 2][(i || 0) % 5], ac.currentTime, 1.6, .1); },

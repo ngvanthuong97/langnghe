@@ -44,6 +44,16 @@ var Cach = (function () {
     var b = bang(hop), g = b.g, nhac = el('p', 'chi-dan', 'Chạm vào khúc củi khô để bổ'), con = el('div', 'con-lai'), du = nut('Đủ rồi, mình nhóm lửa thôi', som, true); con.setAttribute('aria-hidden', 'true'); du.classList.add('du-roi'); du.hidden = true; hop.append(nhac, con, du); nhac.setAttribute('aria-live', 'polite');
     // số nhát mỗi khúc và thời gian chờ giữa hai nhát: nhịp chậm dần
     var KHUC = [[3, .1], [3, .1], [3, .22], [2, .6], [2, 1], [2, 1.6]], k = 0, nhat = 0, cho = 0, choMax = 1, riu = 0, dap = 0, manh = [], bui = [], rungMan = 0, dong = 0, pha = 'bo', donLua = null, donTho = null, vaoMoi = 1, lua = [], doiBo = false;
+    // bản thử: hai tay cầm rìu nhìn từ phía người chơi (ảnh Bin vẽ); chưa bật thì dùng rìu cũ
+    var TAY = window.LANGNGHE && window.LANGNGHE.riuTay, tay = null, giu = 0;
+    if (TAY) { var anhTay = new Image(); anhTay.onload = function () { tay = anhTay; }; anhTay.src = 'assets/riu-tay.webp'; }
+    function veTay(x) {   // gốc tay đứng yên ở mép dưới, cả cánh tay co lại khi bổ xuống cho ra chiều sâu
+      var sx = Math.min(b.w, 520) / 720 * 1.1, dich = b.h + 14, chamY = b.h * .6 - 82;
+      var yBo = (dich - chamY) / 700, yGio = yBo * 1.22, sy = yGio + (yBo - yGio) * riu;
+      g.save(); g.translate(x - 30 * sx, dich); g.rotate(-.09 * (1 - riu));
+      if (dap > .35) { g.globalAlpha = .25; g.drawImage(tay, -360 * sx, -905 * yGio * .9, 720 * sx, 905 * yGio * .9); g.globalAlpha = 1; }   // vệt nhoè lúc đang bổ
+      g.drawImage(tay, -360 * sx, -905 * sy, 720 * sx, 905 * sy); g.restore();
+    }
     function khucGo(x, y, w, h, nut) {
       var c = g.createLinearGradient(x - w / 2, 0, x + w / 2, 0); c.addColorStop(0, '#4c3322'); c.addColorStop(.6, '#8a6040'); c.addColorStop(1, '#b28558'); g.fillStyle = c;
       g.beginPath(); g.moveTo(x - w / 2, y - h); g.lineTo(x + w / 2, y - h); g.lineTo(x + w / 2, y); g.ellipse(x, y, w / 2, w * .13, 0, 0, Math.PI); g.closePath(); g.fill();
@@ -64,36 +74,36 @@ var Cach = (function () {
     function bo() {
       if (pha !== 'bo' || dap > 0) return;
       if (cho > 0 || vaoMoi < .9) { doiBo = cho < .6; if (!doiBo) nhac.textContent = 'Từ từ thôi, đợi vòng sáng khép rồi chạm nhé'; return; }   // chạm hơi sớm vẫn tính: rìu tự hạ khi vòng sáng khép
-      dap = 1; doiBo = false;
+      dap = 1; doiBo = false; if (TAY) Am.vut();
     }
     function demKhuc() { con.replaceChildren.apply(con, KHUC.map(function (_, i) { return el('i', i < k ? 'xong' : i === k ? 'dang' : ''); })); }
     function som() { if (pha !== 'bo') return; pha = 'nghi'; du.hidden = true; nhac.textContent = 'Vậy là đủ củi rồi. Mình nhóm lửa nhé'; setTimeout(function () { if (b.song) nhom(); }, 1200); }
     function trung() {
-      nhat++; var K = KHUC[k], nhe = K[1] > .4 ? .6 : 1; rungMan = 9 * nhe; Am.bo(nhe); rung(nhe > .7 ? 26 : 14); var x = b.w / 2, y = b.h * .7 - 118;
+      nhat++; giu = .09; var K = KHUC[k], nhe = K[1] > .4 ? .6 : 1; rungMan = 9 * nhe; Am.bo(nhe); rung(nhe > .7 ? 26 : 14); var x = b.w / 2, y = b.h * (TAY ? .6 : .7) - 118;
       for (var i = 0; i < 9; i++) bui.push({ x: x, y: y, vx: (Math.random() - .5) * 420, vy: -120 - Math.random() * 300, t: .8, a: Math.random() * 6, s: 5 + Math.random() * 9 });
       choMax = Math.max(.12, K[1]); cho = K[1];
       if (nhat >= K[0]) {
-        Am.nut(); rung(40); manh.push({ x: x - 4, y: b.h * .7 - 60, vx: -210, vy: -190, a: 0, va: -3.2, d: -1 }, { x: x + 4, y: b.h * .7 - 60, vx: 210, vy: -190, a: 0, va: 3.2, d: 1 });
+        Am.nut(); rung(40); manh.push({ x: x - 4, y: b.h * (TAY ? .6 : .7) - 60, vx: -210, vy: -190, a: 0, va: -3.2, d: -1 }, { x: x + 4, y: b.h * (TAY ? .6 : .7) - 60, vx: 210, vy: -190, a: 0, va: 3.2, d: 1 });
         k++; nhat = 0; vaoMoi = 0; dong++; doiBo = false; demKhuc(); if (k === 1) du.hidden = false;
-        if (k === 3) nhac.textContent = 'Nào, chậm lại một chút. Chờ vòng sáng khép lại rồi bổ';
-        if (k === 4) nhac.textContent = 'Thở ra mỗi lần rìu hạ xuống';
+        if (k === 3) nhac.textContent = TAY ? 'Không cần vội. Chờ vòng sáng khép lại rồi bổ' : 'Nào, chậm lại một chút. Chờ vòng sáng khép lại rồi bổ';
+        if (k === 4) nhac.textContent = TAY ? 'Thở ra, mỗi nhát là một lần buông xuống' : 'Thở ra mỗi lần rìu hạ xuống';
         if (k >= KHUC.length) { pha = 'nghi'; du.hidden = true; nhac.textContent = 'Đủ củi rồi. Mình nhóm lửa nhé'; setTimeout(function () { if (b.song) nhom(); }, 1900); }
       }
     }
     function nhom() { pha = 'lua'; con.hidden = true; b.c.classList.add('nhuong'); nhac.textContent = 'Củi đã thành bếp lửa ấm'; donLua = Am.lua(); hop.appendChild(img('tibo-lua', 'ngoi-lua', 'Tibo ngồi bên bếp lửa')); setTimeout(function () { if (!b.song) return; nhac.textContent = ''; var o = el('div', 'tho-tren'); hop.appendChild(o); donTho = vongTho(o, 4, null, xong); }, 3200); }
     b.c.addEventListener('pointerdown', function (e) { e.preventDefault(); Am.mo(); bo(); }); demKhuc();
     b.chay(function (dt, t) {
-      var x = b.w / 2, y = b.h * .7; if (cho > 0) cho -= dt; if (doiBo && cho <= 0 && vaoMoi >= .9) bo(); rungMan *= Math.pow(.001, dt); vaoMoi = Math.min(1, vaoMoi + dt * 2.6);
+      var x = b.w / 2, y = b.h * (TAY ? .6 : .7); if (cho > 0) cho -= dt; if (doiBo && cho <= 0 && vaoMoi >= .9) bo(); rungMan *= Math.pow(.001, dt); vaoMoi = Math.min(1, vaoMoi + dt * 2.6);
       g.save(); if (rungMan > .3) g.translate((Math.random() - .5) * rungMan, (Math.random() - .5) * rungMan);
       if (pha !== 'lua') {
         // đống củi đã bổ
-        for (var i = 0; i < dong; i++) { var hx = b.w * .5 - 160 + (i % 4) * 26, hy = y + 118 - Math.floor(i / 4) * 24; g.fillStyle = '#6b4a30'; g.beginPath(); g.arc(hx, hy, 14, 0, 7); g.fill(); g.fillStyle = '#e3bd85'; g.beginPath(); g.arc(hx, hy, 11, 0, 7); g.fill(); g.strokeStyle = 'rgba(140,95,55,.6)'; g.beginPath(); g.arc(hx, hy, 6, 0, 7); g.stroke(); }
+        for (var i = 0; i < dong; i++) { var hx = TAY ? 30 + (i % 4) * 26 : b.w * .5 - 160 + (i % 4) * 26, hy = (TAY ? y - 30 : y + 118) - Math.floor(i / 4) * 24; g.fillStyle = '#6b4a30'; g.beginPath(); g.arc(hx, hy, 14, 0, 7); g.fill(); g.fillStyle = '#e3bd85'; g.beginPath(); g.arc(hx, hy, 11, 0, 7); g.fill(); g.strokeStyle = 'rgba(140,95,55,.6)'; g.beginPath(); g.arc(hx, hy, 6, 0, 7); g.stroke(); }
         g.fillStyle = 'rgba(8,18,10,.4)'; g.beginPath(); g.ellipse(x, y + 78, 118, 20, 0, 0, 7); g.fill(); khucGo(x, y + 70, 172, 70);
         if (pha === 'bo') { var len = (1 - vaoMoi) * -60; g.globalAlpha = vaoMoi; khucGo(x, y + len, 92, 112, nhat / KHUC[k][0]); g.globalAlpha = 1;
           if (k === 0 && nhat === 0) { var hu = (t * .9) % 1; g.strokeStyle = 'rgba(255,226,150,' + (1 - hu) + ')'; g.lineWidth = 5; g.beginPath(); g.arc(x, y - 58, 50 + hu * 50, 0, 7); g.stroke(); }   // chỉ chỗ chạm cho nhát đầu
           if (KHUC[k][1] > .4) { var u = Math.max(0, cho / choMax), R = 74 + u * 90; g.strokeStyle = u > 0 ? 'rgba(255,226,150,.55)' : 'rgba(255,226,150,1)'; g.lineWidth = u > 0 ? 3 : 6; g.beginPath(); g.arc(x, y - 58, R, 0, 7); g.stroke(); } }
         if (dap > 0) { var cu = dap; dap -= dt * 6.5; if (cu > .35 && dap <= .35) trung(); }
-        riu += ((dap > .35 ? 1 : 0) - riu) * Math.min(1, dt * 34); if (pha === 'bo') veRiu(x + 8 + (1 - riu) * 46, y - 172 + riu * 6 - (1 - riu) * 84, (1 - riu) * -.95 + .08);
+        giu -= dt; riu += ((dap > .35 || giu > 0 ? 1 : 0) - riu) * Math.min(1, dt * 34); if (pha === 'bo') TAY ? tay && veTay(x) : veRiu(x + 8 + (1 - riu) * 46, y - 172 + riu * 6 - (1 - riu) * 84, (1 - riu) * -.95 + .08);
       } else {
         var n = b.h * .84; for (i = 0; i < 3; i++) { var q = g.createRadialGradient(x, n - 40, 10, x, n - 40, 260); q.addColorStop(0, 'rgba(255,170,70,' + (.2 + .04 * Math.sin(t * 7 + i)) + ')'); q.addColorStop(1, 'rgba(255,150,60,0)'); g.fillStyle = q; g.fillRect(0, n - 320, b.w, b.h); }
         [[-1, .5], [1, -.5], [0, .08]].forEach(function (z) { g.save(); g.translate(x + z[0] * 26, n); g.rotate(z[1]); g.fillStyle = '#5b3c26'; g.fillRect(-66, -10, 132, 20); g.fillStyle = '#e3bd85'; g.beginPath(); g.ellipse(66, 0, 5, 10, 0, 0, 7); g.fill(); g.restore(); });

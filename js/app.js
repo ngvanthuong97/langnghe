@@ -217,6 +217,8 @@
     gio(true); $('cho').classList.add('xong'); setTimeout(function () { $('cho').remove(); }, 700); if (XEM) bangXem();
     baoTin(XEM ? '' : a[1].cu ? 'Chưa nối được với cây chung. Đây là hình cây lần cuối bạn thấy.' : !Api.chung ? 'Bản thử: cây này mới nằm trên máy bạn, chưa phải cây chung.' : Am.bat() && !Am.daKhoi() ? 'Chạm vào màn hình để nghe nhạc rừng' : '', 7);
     setInterval(function () { if (!document.hidden && !dangDien && man.hidden && Api.chung) tai(); gio(); }, C.LAM_MOI * 1000);
+    // trang thử: thu/?tro=riu vào thẳng trò đốn củi
+    if (C.riuTay && /[?&]tro=riu/.test(location.search)) { luot = { c: ND.camXuc[3] }; lam('donCui'); }
   });
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {});
 })();
