@@ -6,7 +6,7 @@ var Cay = (function () {
   var CAP = { 1: { tan: .84, than: .8, la: .78 }, 2: { tan: .9, than: .95, la: .9 }, 3: { tan: .91, than: 1.12, la: 1.0 }, 4: { tan: .93, than: 1.32, la: 1.1 } };
   var ANH = {
     rung: 'assets/rung.webp', tibo: 'assets/tibo-cuoi.webp', tiboNghe: 'assets/tibo-nghe.webp', tiboChi: 'assets/tibo-chi.webp',
-    wisp: 'assets/wisp-chao.webp', wispNgu: 'assets/wisp-ngu.webp', wispAn: 'assets/wisp-an.webp',
+    wisp: 'assets/wisp-chao.webp', wispNhay: 'assets/wisp-nhay.webp', wispNgu: 'assets/wisp-ngu.webp', wispAn: 'assets/wisp-an.webp',
     // khung 1000x1040, cùng toạ độ với cây
     than1: 'assets/than-1.webp', than2: 'assets/than-2.webp', than3: 'assets/than-3.webp', than4: 'assets/than-4.webp',
     qua1: 'assets/qua-1.webp', qua2: 'assets/qua-2.webp', qua3: 'assets/qua-3.webp', qua4: 'assets/qua-4.webp',
@@ -279,7 +279,7 @@ var Cay = (function () {
     var a = hinh[ten]; if (!a) return; var w = h * a.width / a.height, tho = 1 + Math.sin(t * 1.5 + pha) * .008;
     bong(g, x, y, w * .62, h * .06 + 4);
     var len = 0, ngang = 1, nghieng = 0;
-    if (nhay > 0 && !giam && ten.indexOf('wisp') === 0 && window.LANGNGHE.chamMoi && hinh.wispNhay) {
+    if (nhay > 0 && !giam && ten.indexOf('wisp') === 0 && hinh.wispNhay) {
       var v_ = 1 - nhay / NHAYW, nen = v_ < .18 ? Math.sin(v_ / .18 * Math.PI * .5) : v_ > .82 ? Math.sin((v_ - .82) / .18 * Math.PI) : 0, bay = v_ >= .18 && v_ <= .82 ? Math.sin((v_ - .18) / .64 * Math.PI) : 0;
       bong(g, x, y, w * (.62 - .2 * bay), h * .06 + 4 - 3 * bay);
       if (v_ >= .18 && v_ <= .82) { a = hinh.wispNhay; var hn = h * 1.18; w = hn * a.width / a.height; h = hn; nghieng = Math.sin((v_ - .18) / .64 * Math.PI * 2) * .07; }
@@ -323,8 +323,7 @@ var Cay = (function () {
     if (hu) k *= 1 + Math.sin(Math.min(1, hu.t / .7) * Math.PI) * .35;
     var c = la_sp[st + '' + l.kieu + l.sac], lx = 0;
     if (lac > 0 && !giam) {
-      if (window.LANGNGHE.chamMoi) { var s_ = song(p); a += Math.sin(s_.t * 18 + l.pha * .4) * .75 * s_.m; lx = Math.sin(s_.t * 14) * 17 * s_.m; }
-      else { var m = lac / LAC; a += Math.sin((LAC - lac) * 19 + l.pha) * .42 * m; lx = Math.sin((LAC - lac) * 15 + l.pha * .5) * 8 * m; } }
+      var s_ = song(p); a += Math.sin(s_.t * 18 + l.pha * .4) * .75 * s_.m; lx = Math.sin(s_.t * 14) * 17 * s_.m; }
     g.save(); g.translate(p.x + gio * 2.2 + lx, p.y); g.rotate(a); g.scale(k, k); g.drawImage(l.sau ? toi(c, st + '' + l.kieu + l.sac) : c, -c.width / 2, -c.height / 2); g.restore();
   }
   function veCumHoa(g, x, y, k) {
@@ -338,7 +337,7 @@ var Cay = (function () {
     var st = s.qua[i]; if (st === '0') return;
     var q = quaCho[i], p = P(q), a = Math.sin(t * 1.1 + q.pha) * .06, k = 1;
     for (var z = 0; z < hieu.length; z++) if (hieu[z].i === i && hieu[z].loai === 'qua') k = 1 + Math.sin(Math.min(1, hieu[z].t / .8) * Math.PI) * .4;
-    if (lac > 0 && !giam && window.LANGNGHE.chamMoi) { var s_ = song(p); a += Math.sin(s_.t * 11) * .35 * s_.m; }
+    if (lac > 0 && !giam) { var s_ = song(p); a += Math.sin(s_.t * 11) * .35 * s_.m; }
     if (st === '5') { veCumHoa(g, p.x + a * 30, p.y - 8, k * 1.18); return; }
     g.strokeStyle = '#5a4028'; g.lineWidth = 2; g.beginPath(); g.moveTo(p.x, p.y - 44); g.lineTo(p.x, p.y - 26); g.stroke();
     g.save(); g.translate(p.x, p.y - 30); g.rotate(a); g.scale(k, k); if (st === '1' || st === '2') { g.shadowColor = 'rgba(255,255,215,.95)'; g.shadowBlur = 9 * dpr; } g.drawImage(qua_sp[st], -40, -10, 80, 80); g.restore();
@@ -394,10 +393,9 @@ var Cay = (function () {
     if (am) am.mo(); nhip++;
     if (ai === 'tibo') { if (nhayTibo > 0) return; nhayTibo = NHAY; thoai = thoai || { tibo: 'tiboChi', t: 1.4 }; tungDom('tim', 268, 850, 6); loe({ x: 268, y: 940 }, '255,190,170', 130, .6); if (am) am.dinh(2 + nhip % 3); }
     else if (ai === 'wisp') {
-      if (nhayWisp > 0) return; nhayWisp = window.LANGNGHE.chamMoi ? NHAYW : NHAY;
+      if (nhayWisp > 0) return; nhayWisp = NHAYW;
       if (ngu) { tungDom('z', 730, 920, 3); loe({ x: 712, y: 990 }, '170,200,255', 120, .6); }
-      else if (window.LANGNGHE.chamMoi) { tungDom('sao', 712, 862, 4); loe({ x: 712, y: 960 }, '255,240,160', 110, .2); }
-      else { tungDom('sao', 712, 910, 8); loe({ x: 712, y: 970 }, '255,240,160', 130, .7); }
+      else { tungDom('sao', 712, 862, 4); loe({ x: 712, y: 960 }, '255,240,160', 110, .2); }
       if (am) am.dinh(5 + nhip % 3);
     } else {
       if (lac > LAC - .35) return; lac = LAC; noiCham = { x: x, y: y };
@@ -470,7 +468,6 @@ var Cay = (function () {
     cv = canvas; cx = cv.getContext('2d'); cv.addEventListener('click', cham); giam = matchMedia('(prefers-reduced-motion: reduce)').matches;
     dungHinh(); dungLa(); var r = rng(5); for (var i = 0; i < 26; i++) dom.push({ x: 30 + r() * 940, y: 420 + r() * 620, v: .7 + r() * 1.2, p: r() * 6.28 });
     var tai = Promise.all(Object.keys(ANH).filter(function (k) { return ANH[k] && !/^than/.test(k); }).map(function (k) { return taiAnh(k); }));
-    if (window.LANGNGHE.chamMoi) taiAnh('wispNhay', 'assets/wisp-nhay.webp');
     window.addEventListener('resize', coLai); document.addEventListener('visibilitychange', function () { document.hidden ? dung() : tiep(); });
     return tai.then(function () { dungQua(); coLai(); tiep(); });
   }

@@ -11,4 +11,3 @@ window.LANGNGHE.APPS_SCRIPT_URL = '';
   }
   try { localStorage.setItem('lnthu_cay_rieng', JSON.stringify(cay)); } catch (e) {}
 })();
-window.LANGNGHE.chamMoi = true;
