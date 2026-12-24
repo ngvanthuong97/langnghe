@@ -36,5 +36,5 @@ var ND = {
     tot: ['Mong niềm vui này ở lại với bạn lâu thêm một chút.', 'Bạn vừa dành cho mình một khoảng thật đẹp.', 'Mang chút ấm áp này theo bạn nhé.'],
     xau: ['Bạn vừa dành cho mình một khoảng nghỉ. Nhẹ được chút nào hay chút đó.', 'Chưa nhẹ hơn cũng không sao. Bạn cứ thong thả.', 'Cảm ơn bạn đã ở lại với mình tới đây.']
   },
-  moc: ['Đèn đom đóm', 'Cây lớn cấp 2', 'Xích đu và bàn trà nấm', 'Cây lớn cấp 3', 'Suối Gương và cây cầu', 'Cây cổ thụ']
+  moc: ['Đèn sao và lồng đèn', 'Cây lớn cấp 2', 'Xích đu và bàn trà nấm', 'Cây lớn cấp 3', 'Hồ Gương', 'Cây cổ thụ']
 };

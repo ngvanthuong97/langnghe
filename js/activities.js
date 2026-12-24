@@ -63,7 +63,7 @@ var Cach = (function () {
     }
     function bo() {
       if (pha !== 'bo' || dap > 0) return;
-      if (cho > 0 || vaoMoi < .9) { doiBo = cho < .6; return; }   // chạm hơi sớm vẫn tính: rìu tự hạ khi vòng sáng khép
+      if (cho > 0 || vaoMoi < .9) { doiBo = cho < .6; if (!doiBo) nhac.textContent = 'Từ từ thôi, đợi vòng sáng khép rồi chạm nhé'; return; }   // chạm hơi sớm vẫn tính: rìu tự hạ khi vòng sáng khép
       dap = 1; doiBo = false;
     }
     function demKhuc() { con.replaceChildren.apply(con, KHUC.map(function (_, i) { return el('i', i < k ? 'xong' : i === k ? 'dang' : ''); })); }
@@ -139,7 +139,7 @@ var Cach = (function () {
     function chon(id) { if (dangId === id) { Am.dungNhac(); dangId = null; } else { Am.choiNhac(id); dangId = id; } ve(); }   // chạm lại bài đang phát là tạm dừng
     function ve() {
       tieng.hidden = Am.bat();                 // đã tắt tiếng thì giữ im lặng, chỉ người dùng mới bật lại
-      ds.querySelectorAll('button').forEach(function (b) { var d = b.dataset.id === dangId; b.classList.toggle('dang', d); b.setAttribute('aria-pressed', d); b.lastChild.textContent = d ? 'Chạm để tạm dừng' : 'Chạm để nghe'; });
+      ds.querySelectorAll('button').forEach(function (b) { var d = b.dataset.id === dangId; b.classList.toggle('dang', d); b.setAttribute('aria-pressed', d); b.lastChild.textContent = !d ? 'Chạm để nghe' : Am.bat() ? 'Chạm để tạm dừng' : 'Đang tắt tiếng'; });
       to.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', (b.dataset.nho === 'true') === Am.nhacNho()); });
     }
     addEventListener('ln-am', ve); w.append(im, tieng, ds, to, ghi, nut('Mình nghe xong rồi', xong)); hop.appendChild(w); chon('rung');
@@ -369,7 +369,7 @@ var Cach = (function () {
       ds.forEach(function (d, i) {
         if (d.vao) { d.t += dt / .9; var u = Math.min(1, d.t), e = u * u * (3 - 2 * u); d.x = d.x0 + (X - d.x0) * e; d.y = d.y0 + (Y - d.y0) * e - Math.sin(u * Math.PI) * 50; if (u >= 1) { lo.push({ x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, p: Math.random() * 6 }); ds[i] = moi(); if (het) ds[i].x = -999; } }
         else { d.a += (Math.random() - .5) * dt * 3; d.x += Math.cos(d.a) * d.v * dt; d.y += Math.sin(d.a) * d.v * dt * .7; if (d.x < 20 || d.x > b.w - 20) d.a = Math.PI - d.a; if (d.y < b.h * .13 || d.y > b.h * .7) d.a = -d.a; d.x = Math.max(12, Math.min(b.w - 12, d.x)); d.y = Math.max(b.h * .1, Math.min(b.h * .72, d.y)); }
-        dom(d.x, d.y, 34, .6 + .35 * Math.sin(t * 2.4 + d.p));
+        dom(d.x, d.y, d.vao ? 56 : 34, d.vao ? .95 : .6 + .35 * Math.sin(t * 2.4 + d.p));
       });
       lo.slice(-26).forEach(function (l) { dom(X + l.x * b.w * .32 + Math.sin(t * .7 + l.p) * 22, Y + l.y * b.h * .09 + Math.cos(t * .55 + l.p) * 16, 17, .55 + .3 * Math.sin(t * 2 + l.p)); });
     });
