@@ -307,14 +307,16 @@ var Cach = (function () {
       g.globalAlpha = 1;
       cum.forEach(function (o) { veCum(o, t); });
     }
-    var tha = 0, tiep = 0;
+    var tha = 0, tiep = 0, yen = false, loiNhac;
     b.chay(function (dt, t) {
-      nen(t); tha += dt;
-      var roi = Math.min(1, tha / .9), di = Math.max(0, tha - 1.2) / 12, z = .13 + .8 * Math.min(1, di * (.45 + .55 * di));
+      nen(t); tha += dt; loiNhac = loiNhac || troi.querySelector('.chi-dan');
+      // lá trôi chậm lúc đầu rồi nhanh dần: tính theo chỗ đi được trên màn hình (bù phần xa bị thu ngắn), không theo độ sâu
+      var roi = Math.min(1, tha / .9), di = Math.min(1, Math.max(0, tha - 1.2) / 10), q = .1 * di + .9 * Math.pow(di, 2.6), xa = Math.pow(.87, 1.7), z = 1 - Math.pow(xa - (xa - Math.pow(.07, 1.7)) * q, 1 / 1.7);
       var x = giua(z) + Math.sin(tha * .7) * nua(z) * .16, y = Y(z) + Math.sin(tha * 2.1) * 2.5 * (1 - z), co2 = Math.min(1.15, nua(z) / (b.w * .5)) * b.w / 640 * .82;
-      tiep -= dt; if (roi >= 1 && tiep <= 0) { vong.push({ x: x, y: y, t: 0, k: co2 }); tiep = vong.length < 2 ? .35 : 1.5; }
+      tiep -= dt; if (roi >= 1 && di < 1 && tiep <= 0) { vong.push({ x: x, y: y, t: 0, k: co2 }); tiep = vong.length < 2 ? .35 : 1.5; }
       vong = vong.filter(function (v) { v.t += dt; var p = v.t / 2.6; if (p >= 1) return false; g.strokeStyle = 'rgba(235,255,250,' + .55 * (1 - p) + ')'; g.lineWidth = 2.5 * (1 - p) + .5; g.beginPath(); g.ellipse(v.x, v.y, (170 + 260 * p) * v.k, (58 + 100 * p) * v.k, 0, 0, 7); g.stroke(); return true; });
-      var nhac = (1 - roi) * (1 - roi) * b.h * .16, quay = Math.sin(tha * .55) * .24 - .55 + (1 - roi) * .7, mo = 1 - Math.max(0, di - .86) / .14;
+      var nhac = (1 - roi) * (1 - roi) * b.h * .16, quay = Math.sin(tha * .55) * .24 - .55 + (1 - roi) * .7, mo = 1 - Math.max(0, di - .9) / .1;
+      if (di >= 1 && !yen) { yen = true; if (loiNhac) loiNhac.textContent = 'Thở ra một hơi. Điều đó đã trôi đi rồi.'; }   // để mặt nước yên vài giây cho cảm xúc lắng lại
       g.save(); g.globalAlpha = Math.max(0, mo) * .4; g.fillStyle = '#062a2c'; g.beginPath(); g.ellipse(x + 8 * co2, y + 26 * co2, 255 * co2, 82 * co2, quay * .6, 0, 7); g.fill(); g.restore();
       g.save(); g.globalAlpha = Math.max(0, mo) * Math.min(1, tha / .25); g.translate(x, y - nhac); g.scale(co2, co2 * .66); g.rotate(quay); g.drawImage(la, -320, -210);
       var ro = 1 - Math.max(0, tha - 5) / 3.5; if (ro > 0) { g.globalAlpha *= ro; g.fillStyle = '#1c3a14'; g.font = 'italic 500 30px "Lora",serif'; g.textAlign = 'center'; dong.forEach(function (d, i) { g.fillText(d, 0, (i - (dong.length - 1) / 2) * 38 - 4); }); }
@@ -330,7 +332,7 @@ var Cach = (function () {
       var chu = ta.value.trim(); ta.value = ''; ta.blur(); w.remove();
       var s = el('div', 'suoi'); hop.appendChild(s); canh = canhSuoi(s, chu); s.appendChild(el('p', 'chi-dan', 'Nhìn chiếc lá trôi đi. Không cần đuổi theo nó.'));
       var x = nut('Xong rồi', xong, true); x.classList.add('du-roi'); x.hidden = true; hop.appendChild(x); Am.giot();
-      h.push(setTimeout(function () { x.hidden = false; }, 4000), setTimeout(xong, 13500));
+      h.push(setTimeout(function () { x.hidden = false; }, 4000), setTimeout(xong, 14000));
     }
     return function () { h.forEach(clearTimeout); ta.value = ''; if (canh) canh.dong(); Am.dungNhac(); };
   }
