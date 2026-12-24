@@ -9,3 +9,4 @@
 .nho{font-size:14.5px;color:#34433a}.man .nho{color:#e4ecdf}.hoi small{color:#34433a}
 .to-dau .am-bang{flex:none;margin:-8px 0 0 auto}
 .man .nut.du-roi.len-tren{bottom:auto;top:calc(160px + env(safe-area-inset-top));padding:9px 18px;min-height:42px;font-size:14.5px}
+.con-lai.tay .dang{background:transparent;box-shadow:inset 0 0 0 2px #ffe9bd}
