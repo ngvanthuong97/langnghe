@@ -47,7 +47,10 @@ var Cach = (function () {
     // bản thử: hai tay cầm rìu nhìn từ phía người chơi (ảnh Bin vẽ); chưa bật thì dùng rìu cũ
     var TAY = window.LANGNGHE && window.LANGNGHE.riuTay, tay = null, giu = 0;
     var bongTay = null, dau = null, bongDau = null;   // bóng của tay và rìu: dựng một lần ở cỡ nhỏ nên viền tự mềm
-    if (TAY) { con.classList.add('tay'); var anhTay = new Image(); anhTay.onload = function () { tay = anhTay; bongTay = document.createElement('canvas'); bongTay.width = 90; bongTay.height = 177; var q = bongTay.getContext('2d'); q.drawImage(anhTay, 0, 0, 90, 177); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#04100a'; q.fillRect(0, 0, 90, 177); };
+    var MOI = TAY && window.LANGNGHE.riuMoi, rm = null, bongRm = null;   // bản thử: chỉ cây rìu (ảnh Bin vẽ), không có tay
+    if (MOI) { var anhMoi = new Image(); anhMoi.onload = function () { rm = anhMoi; bongRm = document.createElement('canvas'); bongRm.width = bongRm.height = 90; var q = bongRm.getContext('2d'); q.drawImage(anhMoi, 0, 0, 90, 90); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#04100a'; q.fillRect(0, 0, 90, 90); }; anhMoi.src = 'assets/riu-moi.webp'; }
+    if (TAY) con.classList.add('tay');
+    if (TAY && !MOI) { var anhTay = new Image(); anhTay.onload = function () { tay = anhTay; bongTay = document.createElement('canvas'); bongTay.width = 90; bongTay.height = 177; var q = bongTay.getContext('2d'); q.drawImage(anhTay, 0, 0, 90, 177); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#04100a'; q.fillRect(0, 0, 90, 177); };
       var anhDau = new Image(); anhDau.onload = function () { dau = anhDau; bongDau = document.createElement('canvas'); bongDau.width = bongDau.height = 40; var q = bongDau.getContext('2d'); q.drawImage(anhDau, 0, 0, 40, 40); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#04100a'; q.fillRect(0, 0, 40, 40); }; anhDau.src = 'assets/riu-dau.webp'; anhTay.src = 'assets/riu-tay.webp'; }
     // Tay + cán (ảnh 1440x2838, tính theo cỡ gốc) và đầu rìu (496x496) vẽ rời: lúc giơ lưỡi quay về phía khúc củi, lúc bổ lưỡi chúc xuống,
     // nhìn từ phía sau hơi lệch phải nên bề ngang lưỡi thu hẹp lại. Tay dưới là trục vung.
@@ -70,6 +73,23 @@ var Cach = (function () {
       g.save(); if (cam) { g.beginPath(); g.rect(0, 0, b.w, b.h); g.rect(x - 80, dinh + 5, 160, 90); g.clip('evenodd'); }   // mép lưỡi lút vào mặt củi, cán vẫn nằm phía trước
       veDau(bongDau, 16 - 8 * u, 16 - 8 * u, cam ? 0 : .3); veDau(dau, 0, 0, 1); g.restore();
       g.restore();
+    }
+    // Rìu nằm gần ngang bên phải khúc củi, lưỡi chúc xuống. Chạm thì nhấc lên rồi bổ vòng xuống mặt củi; trục vung ở chuôi.
+    // Ảnh 1152x1152: lỗ tra ở (475, 425), chuôi cách 730 về phía dưới phải (xoay -0.853 thì cán nằm ngang), mép lưỡi sâu 320 dưới lỗ tra.
+    function veMoi(x) {
+      var k = Math.min(Math.min(b.w, 520) / 390 * .19, b.h / 3600), L = 730 * k, ha = vaoMoi < .9 ? 108 : 0, dinh = b.h * .6 - 112 + ha;
+      var u = Math.max(0, riu), da_ = Math.max(0, -riu), v = u * u, cam = riu > .9;
+      var nx = x + 40 + L * .993, ny = b.h * .6 - 178 + L * .12, cx = x + L, cy = dinh + 12 - 320 * k;   // chuôi lúc nghỉ và lúc bổ
+      var r = .12 * (1 - v) + Math.sin(v * Math.PI) * .45 + da_ * 1.5, px = nx + (cx - nx) * v, py = ny + (cy - ny) * v - da_ * 90 - Math.sin(v * Math.PI) * 26;
+      var ex = px - L * Math.cos(r), ey = py - L * Math.sin(r);
+      function ve(anh, dx, dy, mo) { g.save(); g.globalAlpha = mo; g.translate(ex + dx, ey + dy); g.rotate(r - .853); g.drawImage(anh, -475 * k, -425 * k, 1152 * k, 1152 * k); g.restore(); }
+      var mep = 300 * k;
+      g.save();
+      if (cam) { g.lineCap = 'round'; g.strokeStyle = '#3a2413'; g.lineWidth = 4; g.beginPath(); g.moveTo(x - mep * .8, dinh + 6); g.lineTo(x + mep * .8, dinh + 6); g.stroke(); }
+      else ve(bongRm, 10, 14, .28);
+      if (cam) { g.beginPath(); g.rect(0, 0, b.w, b.h); g.rect(x - mep - 16, dinh + 6, mep * 2 + 32, 80); g.clip('evenodd'); }   // mép lưỡi lút vào củi
+      ve(rm, 0, 0, 1); g.restore();
+      if (cam) { g.fillStyle = '#f6dcab'; [-1, 1].forEach(function (p) { var X = x + p * mep * .85; g.beginPath(); g.moveTo(X, dinh + 6); g.lineTo(X + p * 10, dinh - 6); g.lineTo(X + p * 4, dinh + 8); g.fill(); g.beginPath(); g.moveTo(X, dinh + 9); g.lineTo(X + p * 13, dinh + 10); g.lineTo(X - p * 4, dinh + 13); g.fill(); }); }
     }
     function khucGo(x, y, w, h, nut) {
       var c = g.createLinearGradient(x - w / 2, 0, x + w / 2, 0); c.addColorStop(0, '#4c3322'); c.addColorStop(.6, '#8a6040'); c.addColorStop(1, '#b28558'); g.fillStyle = c;
@@ -125,7 +145,7 @@ var Cach = (function () {
           if (k === 0 && nhat === 0) { var hu = (t * .9) % 1; g.strokeStyle = 'rgba(255,226,150,' + (1 - hu) + ')'; g.lineWidth = 5; g.beginPath(); g.arc(x, y - 58, 50 + hu * 50, 0, 7); g.stroke(); }   // chỉ chỗ chạm cho nhát đầu
           if (KHUC[k][1] > .4) { var u = Math.max(0, cho / choMax), R = 74 + u * 90; g.strokeStyle = u > 0 ? 'rgba(255,226,150,.55)' : 'rgba(255,226,150,1)'; g.lineWidth = u > 0 ? 3 : 6; g.beginPath(); g.arc(x, y - 58, R, 0, 7); g.stroke(); } }
         if (dap > 0) { var cu = dap; dap -= dt * (TAY ? 3.3 : 6.5); if (cu > .35 && dap <= .35) trung(); }
-        giu -= dt; var lay = TAY && dap > .7; riu += ((lay ? -.3 : dap > .35 || giu > 0 ? 1 : 0) - riu) * Math.min(1, dt * (TAY ? (lay ? 20 : dap > .35 || giu > 0 ? 34 : 7) : 34)); if (pha === 'bo') TAY ? tay && dau && veTay(x) : veRiu(x + 8 + (1 - riu) * 46, y - 172 + riu * 6 - (1 - riu) * 84, (1 - riu) * -.95 + .08);
+        giu -= dt; var lay = TAY && dap > .7; riu += ((lay ? -.3 : dap > .35 || giu > 0 ? 1 : 0) - riu) * Math.min(1, dt * (TAY ? (lay ? 20 : dap > .35 || giu > 0 ? 34 : 7) : 34)); if (pha === 'bo') TAY ? MOI ? rm && veMoi(x) : tay && dau && veTay(x) : veRiu(x + 8 + (1 - riu) * 46, y - 172 + riu * 6 - (1 - riu) * 84, (1 - riu) * -.95 + .08);
       } else {
         var n = b.h * .84; for (i = 0; i < 3; i++) { var q = g.createRadialGradient(x, n - 40, 10, x, n - 40, 260); q.addColorStop(0, 'rgba(255,170,70,' + (.2 + .04 * Math.sin(t * 7 + i)) + ')'); q.addColorStop(1, 'rgba(255,150,60,0)'); g.fillStyle = q; g.fillRect(0, n - 320, b.w, b.h); }
         [[-1, .5], [1, -.5], [0, .08]].forEach(function (z) { g.save(); g.translate(x + z[0] * 26, n); g.rotate(z[1]); g.fillStyle = '#5b3c26'; g.fillRect(-66, -10, 132, 20); g.fillStyle = '#e3bd85'; g.beginPath(); g.ellipse(66, 0, 5, 10, 0, 0, 7); g.fill(); g.restore(); });
