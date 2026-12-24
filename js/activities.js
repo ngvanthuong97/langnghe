@@ -49,21 +49,22 @@ var Cach = (function () {
     if (TAY) { var anhTay = new Image(); anhTay.onload = function () { tay = anhTay; }; anhTay.src = 'assets/riu-tay.webp'; }
     // Ảnh 1440x2838 (tính theo cỡ gốc). Tay dưới là trục vung: lúc nghỉ đứng lệch phải để khúc củi thoáng, chạm thì vung vào giữa mặt củi
     function veTay(x) {
-      var k = Math.min(b.w, 520) / 1152 * .66, tx = 560, ty = 2240, dinh = b.h * .6 - 112;   // dinh: mặt trên khúc củi
-      var pBo = b.h - 8, mx = 328 * k, my = 1732 * k, R = .33, C = Math.cos(R), S = Math.sin(R);
-      var sBo = (pBo - (dinh + 38) + mx * S) / (my * C), xBo = x + 20 - (mx * C + my * sBo * S), xGio = x + b.w * .17, yGio = b.h - 46;
+      var k = Math.min(Math.min(b.w, 520) / 1152 * .66, (b.h - 215) / 2120), tx = 560, ty = 2240, dinh = b.h * .6 - 112;   // dinh: mặt trên khúc củi
+      var pBo = b.h - 8, mx = 328 * k, my = 1732 * k, R = .18, C = Math.cos(R), S = Math.sin(R);
+      var sBo = (pBo - (dinh + 38) + mx * S) / (my * C), xBo = x - 8 - (mx * C + my * sBo * S), xGio = x + Math.min(b.w, 520) * .17, yGio = b.h - 46;
       function ve(u, mo) { g.save(); g.globalAlpha = mo; g.translate(xGio + (xBo - xGio) * u, yGio + (pBo - yGio) * u); g.rotate(.06 + (R - .06) * u); g.scale(1, 1 + (sBo - 1) * u); g.drawImage(tay, -tx * k, -ty * k, 1440 * k, 2838 * k); g.restore(); }
-      if (dap > .35) { ve(riu * .3, .18); ve(riu * .65, .28); }   // vệt nhoè theo đường vung
+      var cam = riu > .9 && vaoMoi >= .9;   // lưỡi đang cắm trong khúc củi
       g.save();
-      if (riu > .9) { g.beginPath(); g.rect(0, 0, b.w, b.h); g.rect(x - 6, dinh + 9, 90, 70); g.clip('evenodd'); }   // mũi lưỡi lút vào củi
+      if (cam) { g.beginPath(); g.rect(0, 0, b.w, b.h); g.rect(x - 30, dinh + 9, 100, 70); g.clip('evenodd'); }   // mũi lưỡi lút vào củi
       ve(riu, 1); g.restore();
-      if (riu > .9) { g.strokeStyle = '#3f2614'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - 4, dinh + 9); g.lineTo(x + 40, dinh + 9); g.stroke(); }
+      if (cam) { g.strokeStyle = '#3f2614'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - 24, dinh + 9); g.lineTo(x + 20, dinh + 9); g.stroke(); }
     }
     function khucGo(x, y, w, h, nut) {
       var c = g.createLinearGradient(x - w / 2, 0, x + w / 2, 0); c.addColorStop(0, '#4c3322'); c.addColorStop(.6, '#8a6040'); c.addColorStop(1, '#b28558'); g.fillStyle = c;
       g.beginPath(); g.moveTo(x - w / 2, y - h); g.lineTo(x + w / 2, y - h); g.lineTo(x + w / 2, y); g.ellipse(x, y, w / 2, w * .13, 0, 0, Math.PI); g.closePath(); g.fill();
       g.strokeStyle = 'rgba(40,24,14,.45)'; g.lineWidth = 2; for (var i = 1; i < 6; i++) { var X = x - w / 2 + w * i / 6; g.beginPath(); g.moveTo(X, y - h + 4); g.quadraticCurveTo(X + (i % 2 ? 4 : -4), y - h / 2, X, y + 5); g.stroke(); }
       g.fillStyle = '#e3bd85'; g.beginPath(); g.ellipse(x, y - h, w / 2, w * .15, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(140,95,55,.65)'; g.lineWidth = 1.6; [.38, .26, .13].forEach(function (r) { g.beginPath(); g.ellipse(x, y - h, w * r, w * r * .3, 0, 0, 7); g.stroke(); });
+      if (nut && TAY) { g.fillStyle = '#3a2413'; g.beginPath(); g.moveTo(x - 3 - nut * 9, y - h); g.lineTo(x + 3 + nut * 9, y - h); g.lineTo(x + 4, y - h + h * nut * .55); g.lineTo(x - 3, y - h + h * nut * .95); g.lineTo(x - 2, y - h + h * nut * .4); g.closePath(); g.fill(); }
       if (nut) { g.strokeStyle = '#4c2f1b'; g.lineWidth = 2 + nut * 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - 3, y - h - w * .1); g.lineTo(x + 4, y - h + w * .12); g.lineTo(x - 2, y - h + h * nut * .75); g.stroke(); }
     }
     function nua(m) {
@@ -82,14 +83,16 @@ var Cach = (function () {
       dap = 1; doiBo = false; if (TAY) Am.vut();
     }
     function demKhuc() { con.replaceChildren.apply(con, KHUC.map(function (_, i) { return el('i', i < k ? 'xong' : i === k ? 'dang' : ''); })); }
+    // chấm của khúc đang bổ đầy dần theo từng nhát
+    function veCham(p) { var i = con.children[k]; if (i) i.style.background = 'linear-gradient(0deg, #e6bd85 ' + p * 100 + '%, transparent ' + p * 100 + '%)'; }
     function som() { if (pha !== 'bo') return; pha = 'nghi'; du.hidden = true; nhac.textContent = 'Vậy là đủ củi rồi. Mình nhóm lửa nhé'; setTimeout(function () { if (b.song) nhom(); }, 1200); }
     function trung() {
-      nhat++; giu = .09; var K = KHUC[k], nhe = K[1] > .4 ? .6 : 1; rungMan = 9 * nhe; Am.bo(nhe); rung(nhe > .7 ? 26 : 14); var x = b.w / 2, y = b.h * (TAY ? .6 : .7) - 118;
+      nhat++; giu = TAY ? .3 : .09; if (TAY) veCham(nhat / KHUC[k][0]); var K = KHUC[k], nhe = K[1] > .4 ? .6 : 1; rungMan = 9 * nhe; Am.bo(nhe); rung(nhe > .7 ? 26 : 14); var x = b.w / 2, y = b.h * (TAY ? .6 : .7) - 118;
       for (var i = 0; i < 9; i++) bui.push({ x: x, y: y, vx: (Math.random() - .5) * 420, vy: -120 - Math.random() * 300, t: .8, a: Math.random() * 6, s: 5 + Math.random() * 9 });
       choMax = Math.max(.12, K[1]); cho = K[1];
       if (nhat >= K[0]) {
         Am.nut(); rung(40); manh.push({ x: x - 4, y: b.h * (TAY ? .6 : .7) - 60, vx: -210, vy: -190, a: 0, va: -3.2, d: -1 }, { x: x + 4, y: b.h * (TAY ? .6 : .7) - 60, vx: 210, vy: -190, a: 0, va: 3.2, d: 1 });
-        k++; nhat = 0; vaoMoi = 0; dong++; doiBo = false; demKhuc(); if (k === 1) du.hidden = false;
+        k++; nhat = 0; vaoMoi = TAY ? -1.3 : 0; dong++; doiBo = false; demKhuc(); if (k === 1) du.hidden = false;
         if (k === 3) nhac.textContent = TAY ? 'Không cần vội. Chờ vòng sáng khép lại rồi bổ' : 'Nào, chậm lại một chút. Chờ vòng sáng khép lại rồi bổ';
         if (k === 4) nhac.textContent = TAY ? 'Thở ra, mỗi nhát là một lần buông xuống' : 'Thở ra mỗi lần rìu hạ xuống';
         if (k >= KHUC.length) { pha = 'nghi'; du.hidden = true; nhac.textContent = 'Đủ củi rồi. Mình nhóm lửa nhé'; setTimeout(function () { if (b.song) nhom(); }, 1900); }
@@ -104,11 +107,11 @@ var Cach = (function () {
         // đống củi đã bổ
         for (var i = 0; i < dong; i++) { var hx = TAY ? 30 + (i % 4) * 26 : b.w * .5 - 160 + (i % 4) * 26, hy = (TAY ? y - 30 : y + 118) - Math.floor(i / 4) * 24; g.fillStyle = '#6b4a30'; g.beginPath(); g.arc(hx, hy, 14, 0, 7); g.fill(); g.fillStyle = '#e3bd85'; g.beginPath(); g.arc(hx, hy, 11, 0, 7); g.fill(); g.strokeStyle = 'rgba(140,95,55,.6)'; g.beginPath(); g.arc(hx, hy, 6, 0, 7); g.stroke(); }
         g.fillStyle = 'rgba(8,18,10,.4)'; g.beginPath(); g.ellipse(x, y + 78, 118, 20, 0, 0, 7); g.fill(); khucGo(x, y + 70, 172, 70);
-        if (pha === 'bo') { var len = (1 - vaoMoi) * -60; g.globalAlpha = vaoMoi; khucGo(x, y + len, 92, 112, nhat / KHUC[k][0]); g.globalAlpha = 1;
+        if (pha === 'bo') { var hien = Math.max(0, vaoMoi), len = (1 - hien) * -60; g.globalAlpha = hien; khucGo(x, y + len, 92, 112, nhat / KHUC[k][0]); g.globalAlpha = 1;
           if (k === 0 && nhat === 0) { var hu = (t * .9) % 1; g.strokeStyle = 'rgba(255,226,150,' + (1 - hu) + ')'; g.lineWidth = 5; g.beginPath(); g.arc(x, y - 58, 50 + hu * 50, 0, 7); g.stroke(); }   // chỉ chỗ chạm cho nhát đầu
           if (KHUC[k][1] > .4) { var u = Math.max(0, cho / choMax), R = 74 + u * 90; g.strokeStyle = u > 0 ? 'rgba(255,226,150,.55)' : 'rgba(255,226,150,1)'; g.lineWidth = u > 0 ? 3 : 6; g.beginPath(); g.arc(x, y - 58, R, 0, 7); g.stroke(); } }
         if (dap > 0) { var cu = dap; dap -= dt * (TAY ? 5 : 6.5); if (cu > .35 && dap <= .35) trung(); }
-        giu -= dt; riu += ((dap > .35 || giu > 0 ? 1 : 0) - riu) * Math.min(1, dt * (TAY ? 24 : 34)); if (pha === 'bo') TAY ? tay && veTay(x) : veRiu(x + 8 + (1 - riu) * 46, y - 172 + riu * 6 - (1 - riu) * 84, (1 - riu) * -.95 + .08);
+        giu -= dt; riu += ((dap > .35 || giu > 0 ? 1 : 0) - riu) * Math.min(1, dt * (TAY ? (dap > .35 || giu > 0 ? 24 : 7) : 34)); if (pha === 'bo') TAY ? tay && veTay(x) : veRiu(x + 8 + (1 - riu) * 46, y - 172 + riu * 6 - (1 - riu) * 84, (1 - riu) * -.95 + .08);
       } else {
         var n = b.h * .84; for (i = 0; i < 3; i++) { var q = g.createRadialGradient(x, n - 40, 10, x, n - 40, 260); q.addColorStop(0, 'rgba(255,170,70,' + (.2 + .04 * Math.sin(t * 7 + i)) + ')'); q.addColorStop(1, 'rgba(255,150,60,0)'); g.fillStyle = q; g.fillRect(0, n - 320, b.w, b.h); }
         [[-1, .5], [1, -.5], [0, .08]].forEach(function (z) { g.save(); g.translate(x + z[0] * 26, n); g.rotate(z[1]); g.fillStyle = '#5b3c26'; g.fillRect(-66, -10, 132, 20); g.fillStyle = '#e3bd85'; g.beginPath(); g.ellipse(66, 0, 5, 10, 0, 0, 7); g.fill(); g.restore(); });
