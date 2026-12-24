@@ -6,7 +6,7 @@ var Cay = (function () {
   var CAP = { 1: { tan: .84, than: .8, la: .78 }, 2: { tan: .9, than: .95, la: .9 }, 3: { tan: .91, than: 1.12, la: 1.0 }, 4: { tan: .93, than: 1.32, la: 1.1 } };
   var ANH = {
     rung: 'assets/rung.webp', tibo: 'assets/tibo-cuoi.webp', tiboNghe: 'assets/tibo-nghe.webp', tiboChi: 'assets/tibo-chi.webp',
-    wisp: 'assets/wisp-chao.webp', wispNhay: 'assets/wisp-nhay.webp', wispNgu: 'assets/wisp-ngu.webp', wispAn: 'assets/wisp-an.webp',
+    wisp: 'assets/wisp-chao.webp', wispNgu: 'assets/wisp-ngu.webp', wispAn: 'assets/wisp-an.webp',
     // khung 1000x1040, cùng toạ độ với cây
     than1: 'assets/than-1.webp', than2: 'assets/than-2.webp', than3: 'assets/than-3.webp', than4: 'assets/than-4.webp',
     qua1: 'assets/qua-1.webp', qua2: 'assets/qua-2.webp', qua3: 'assets/qua-3.webp', qua4: 'assets/qua-4.webp',
@@ -463,17 +463,20 @@ var Cay = (function () {
   }
 
   /* ---------- giao tiếp với app ---------- */
+  var dangTai = {};
+  function taiAnh(k, url) { return dangTai[k] || (dangTai[k] = new Promise(function (ok) { var im = new Image(); im.onload = function () { hinh[k] = im; capCu = 0; if (!chay) ve(); ok(); }; im.onerror = function () { delete dangTai[k]; ok(); }; im.src = url || ANH[k]; })); }
+  function taiThan(c) { return Promise.all((c === 2 ? ['than2', 'than3'] : ['than' + c]).map(function (k) { return taiAnh(k); })); }
   function khoiDong(canvas) {
     cv = canvas; cx = cv.getContext('2d'); cv.addEventListener('click', cham); giam = matchMedia('(prefers-reduced-motion: reduce)').matches;
     dungHinh(); dungLa(); var r = rng(5); for (var i = 0; i < 26; i++) dom.push({ x: 30 + r() * 940, y: 420 + r() * 620, v: .7 + r() * 1.2, p: r() * 6.28 });
-    var can = Object.keys(ANH).filter(function (k) { return ANH[k]; });
-    var tai = Promise.all(can.map(function (k) { return new Promise(function (ok) { var im = new Image(); im.onload = function () { hinh[k] = im; ok(); }; im.onerror = ok; im.src = ANH[k]; }); }));
+    var tai = Promise.all(Object.keys(ANH).filter(function (k) { return ANH[k] && !/^than/.test(k); }).map(function (k) { return taiAnh(k); }));
+    if (window.LANGNGHE.chamMoi) taiAnh('wispNhay', 'assets/wisp-nhay.webp');
     window.addEventListener('resize', coLai); document.addEventListener('visibilitychange', function () { document.hidden ? dung() : tiep(); });
     return tai.then(function () { dungQua(); coLai(); tiep(); });
   }
   function tiep() { if (!chay) { chay = true; truoc = performance.now(); requestAnimationFrame(khung); } }
   function dung() { chay = false; }
-  function dat(st) { s = JSON.parse(JSON.stringify(st)); mocHien = s.moc; }
+  function dat(st) { s = JSON.parse(JSON.stringify(st)); mocHien = s.moc; return taiThan(cap()); }
   function toMan(p) { return { x: (OX + p.x * S) / dpr, y: (OY + p.y * S) / dpr }; }
   function loe(p, m, R, a) { sang.push({ x: p.x, y: p.y, R: R || 70, m: m, a: a || .8, t: 0, d: 1.6 }); }
 
@@ -486,6 +489,7 @@ var Cay = (function () {
   function dien(ev, moiS, xong) {
     if (!s) { dat(moiS); return xong && xong([]); }
     var cho = 0, cham = [];
+    ev.forEach(function (e) { if (e.t === 'moc') taiThan(LuatCay.cap(e.moc)); });   // sắp lên cấp thì tải sẵn thân mới
     ev.forEach(function (e) {
       setTimeout(function () {
         var p;
