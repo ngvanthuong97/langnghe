@@ -47,12 +47,12 @@ var Cach = (function () {
     // bản thử: hai tay cầm rìu nhìn từ phía người chơi (ảnh Bin vẽ); chưa bật thì dùng rìu cũ
     var TAY = window.LANGNGHE && window.LANGNGHE.riuTay, tay = null, giu = 0;
     if (TAY) { var anhTay = new Image(); anhTay.onload = function () { tay = anhTay; }; anhTay.src = 'assets/riu-tay.webp'; }
-    function veTay(x) {   // gốc tay đứng yên ở mép dưới, cả cánh tay co lại khi bổ xuống cho ra chiều sâu
-      var sx = Math.min(b.w, 520) / 720 * 1.15, dich = b.h + 14, chamY = b.h * .6 - 82;
-      var yBo = (dich - chamY) / 730, yGio = yBo * 1.22, sy = yGio + (yBo - yGio) * riu;
-      g.save(); g.translate(x - 8 * sx, dich); g.rotate(-.06 - .05 * (1 - riu));
-      if (dap > .35) { g.globalAlpha = .25; g.drawImage(tay, -360 * sx, -930 * yGio * .9, 720 * sx, 930 * yGio * .9); g.globalAlpha = 1; }   // vệt nhoè lúc đang bổ
-      g.drawImage(tay, -360 * sx, -930 * sy, 720 * sx, 930 * sy); g.restore();
+    function veTay(x) {   // tay nằm sát mép dưới, cán dài vươn tới khúc củi; bổ xuống thì tay hạ và cán thu ngắn cho ra chiều sâu
+      var k = Math.min(b.w, 520) / 1152 * .82, rong = 1152 * k, cao = 2488 * k, chamY = b.h * .6 - 82, mui = 2168 * k;   // mui: mũi lưỡi rìu cách đáy ảnh
+      var dGio = b.h + 80, dBo = b.h + 122, sBo = (dBo - chamY) / mui;
+      function ve(u, mo) { var d = dGio + (dBo - dGio) * u, sy = 1 + (sBo - 1) * u; g.save(); g.globalAlpha = mo; g.translate(x - 62 * k, d); g.rotate(-.075 + .03 * u); g.drawImage(tay, -rong / 2, -cao * sy, rong, cao * sy); g.restore(); }
+      if (dap > .35) ve(riu * .4, .22);   // vệt nhoè lúc đang bổ
+      ve(riu, 1);
     }
     function khucGo(x, y, w, h, nut) {
       var c = g.createLinearGradient(x - w / 2, 0, x + w / 2, 0); c.addColorStop(0, '#4c3322'); c.addColorStop(.6, '#8a6040'); c.addColorStop(1, '#b28558'); g.fillStyle = c;
