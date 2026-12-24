@@ -198,7 +198,7 @@ var Cay = (function () {
     veCanhCon(g, cp, noi);
     veLot(g, cp);
     if (hinh['than' + cp]) g.drawImage(hinh['than' + cp], 0, 0, 1000, 1040);
-    veChum(g, cp, noi);
+    var tren = tao(W * K, 700 * K), gt = tren.getContext('2d'); gt.scale(K, K); veChum(gt, cp, noi); c.tren = tren;
     if (cp === 2 && hinh.than3) { g.save(); g.beginPath(); g.arc(487, 795, 24, 0, 7); g.clip(); g.drawImage(hinh.than3, 643, 1088, 96, 96, 463, 771, 48, 48); g.restore(); }
     // rêu và cỏ quanh gốc
     for (i = 0; i < 150; i++) {
@@ -313,8 +313,9 @@ var Cay = (function () {
     var l = la[i], p = P(l), gio = Math.sin(t * .9 + p.x * .008) * .5 + Math.sin(t * 1.7 + l.pha) * .5, a = l.goc + gio * (giam ? .01 : .05), k = l.to * (st === 4 ? .8 : 1) * .5 * CAP[cap()].la, hu = null;
     for (var z = 0; z < hieu.length; z++) if (hieu[z].i === i && hieu[z].loai === 'la') hu = hieu[z];
     if (hu) k *= 1 + Math.sin(Math.min(1, hu.t / .7) * Math.PI) * .35;
-    var c = la_sp[st + '' + l.kieu + l.sac];
-    g.save(); g.translate(p.x + gio * 2.2, p.y); g.rotate(a); g.scale(k, k); g.drawImage(l.sau ? toi(c, st + '' + l.kieu + l.sac) : c, -c.width / 2, -c.height / 2); g.restore();
+    var c = la_sp[st + '' + l.kieu + l.sac], lx = 0;
+    if (lac > 0 && !giam) { var m = lac / LAC; a += Math.sin((LAC - lac) * 19 + l.pha) * .42 * m; lx = Math.sin((LAC - lac) * 15 + l.pha * .5) * 8 * m; }
+    g.save(); g.translate(p.x + gio * 2.2 + lx, p.y); g.rotate(a); g.scale(k, k); g.drawImage(l.sau ? toi(c, st + '' + l.kieu + l.sac) : c, -c.width / 2, -c.height / 2); g.restore();
   }
   function veCumHoa(g, x, y, k) {
     var j, m, o = [[0, -4, 12], [-17, 8, 9.5], [15, 11, 9]];
@@ -335,13 +336,13 @@ var Cay = (function () {
     var i, cho = LuatCay.soCho(cap());
     var dau = cap() + dauCanh();
     if (dau !== capCu || !bongCanh) { bongCanh = veThan(cap()); capCu = dau; }
-    g.save(); if (lac > 0 && !giam) { g.translate(500, 1000); g.rotate(Math.sin((LAC - lac) * 17) * .016 * lac / LAC); g.translate(-500, -1000); }   // cây rung khi được chạm
     g.drawImage(bongCanh, 0, 0, W, 1080);
+    var lay = lac > 0 && !giam ? lac / LAC : 0;   // được chạm: chỉ tán lá lay, gốc và thân đứng yên
+    g.drawImage(bongCanh.tren, Math.sin((LAC - lac) * 15) * 7 * lay, Math.sin((LAC - lac) * 21) * 2.5 * lay, W, 700);
     for (i = 0; i < cho; i++) if (la[i].sau) veLa(g, i, t);
     if (mocHien >= 1) veDen(g, t);
     for (i = 0; i < cho; i++) if (!la[i].sau) veLa(g, i, t);
     for (i = 0; i < 24; i++) veQua(g, i, t);
-    g.restore();
     if (mocHien >= 3) veXichDu(g, t);
     if (mocHien >= 5) veSuoi(g, t);
     var an = thoai || {};
@@ -387,8 +388,7 @@ var Cay = (function () {
       else { tungDom('sao', 712, 910, 8); loe({ x: 712, y: 970 }, '255,240,160', 130, .7); }
       if (am) am.dinh(5 + nhip % 3);
     } else {
-      if (lac > LAC - .35) return; lac = LAC; loe({ x: x, y: y }, '255,236,160', 150, .65); tungDom('sao', x, y, 5);
-      for (var i = 0; i < 12 && hat.length < 48; i++) hat.push({ la: 1, canh: i % 3 ? '#ffc4d4' : '#fff7e2', x: x + (Math.random() - .5) * 190, y: y + (Math.random() - .5) * 80, vy: -20, k: .5 + Math.random() * .2, w: Math.random() * 6, san: 1030, mo: 1 });
+      if (lac > LAC - .35) return; lac = LAC;
       if (am) am.dinh(nhip % 2);
     }
     if (!chay) ve();
