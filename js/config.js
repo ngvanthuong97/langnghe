@@ -12,5 +12,7 @@ window.LANGNGHE = {
   LAM_MOI: 60,
 
   // Trò đốn củi: hai tay cầm rìu nhìn từ phía người chơi. Đặt false để quay lại rìu cũ
-  riuTay: true
+  riuTay: true,
+  // Chỉ cây rìu (không có tay), bổ từ 45 độ về nằm ngang. Đặt false để quay lại rìu có tay cầm
+  riuMoi: true
 };
