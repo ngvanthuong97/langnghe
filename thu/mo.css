@@ -1,0 +1,7 @@
+/* Bản thử: các nút chọn và bảng chọn trong mờ, để vẫn thấy cây phía sau. */
+.phu{background:rgba(10,24,16,.18)!important}
+.to{background:rgba(251,245,234,.74)!important;-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2)}
+.to .cach-nut,.to .mat,.to .muc button,.to .sau button{background-color:rgba(255,253,248,.55)!important;border-color:rgba(255,255,255,.7)!important}
+.hoi{background:rgba(251,245,234,.76)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.giup{background:rgba(10,28,19,.4)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.tron{background:rgba(20,44,32,.38)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
