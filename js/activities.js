@@ -41,19 +41,23 @@ var Cach = (function () {
 
   /* ---------- Đốn củi ---------- */
   function donCui(hop, xong) {
-    var b = bang(hop), g = b.g, nhac = el('p', 'chi-dan', 'Chạm vào khúc củi khô để bổ'), con = el('div', 'con-lai'), du = nut('Đủ rồi, mình nhóm lửa thôi', som, true); con.setAttribute('aria-hidden', 'true'); du.classList.add('du-roi'); du.hidden = true; hop.append(nhac, con, du); nhac.setAttribute('aria-live', 'polite');
+    var b = bang(hop), g = b.g, nhac = el('p', 'chi-dan', 'Chạm vào khúc củi khô để bổ'), con = el('div', 'con-lai'), du = nut('Đủ rồi, mình nhóm lửa thôi', som, true); con.setAttribute('aria-hidden', 'true'); du.classList.add('du-roi'); du.hidden = true; if (window.LANGNGHE && window.LANGNGHE.riuTay) du.classList.add('len-tren'); hop.append(nhac, con, du); nhac.setAttribute('aria-live', 'polite');
     // số nhát mỗi khúc và thời gian chờ giữa hai nhát: nhịp chậm dần
     var KHUC = [[3, .1], [3, .1], [3, .22], [2, .6], [2, 1], [2, 1.6]], k = 0, nhat = 0, cho = 0, choMax = 1, riu = 0, dap = 0, manh = [], bui = [], rungMan = 0, dong = 0, pha = 'bo', donLua = null, donTho = null, vaoMoi = 1, lua = [], doiBo = false;
     // bản thử: hai tay cầm rìu nhìn từ phía người chơi (ảnh Bin vẽ); chưa bật thì dùng rìu cũ
     var TAY = window.LANGNGHE && window.LANGNGHE.riuTay, tay = null, giu = 0;
     if (TAY) { var anhTay = new Image(); anhTay.onload = function () { tay = anhTay; }; anhTay.src = 'assets/riu-tay.webp'; }
-    // Ảnh 1192x2788 (tính theo cỡ gốc). Tay dưới là trục vung, nằm sát đáy màn hình; lúc nghỉ rìu ngả sang phải để lộ trọn khúc củi
+    // Ảnh 1440x2838 (tính theo cỡ gốc). Tay dưới là trục vung: lúc nghỉ đứng lệch phải để khúc củi thoáng, chạm thì vung vào giữa mặt củi
     function veTay(x) {
-      var k = Math.min(b.w, 520) / 1152 * .66, tx = 560, ty = 2188, dai = 1870 * k, chamY = b.h * .6 - 82;   // dai: từ trục vung tới mũi lưỡi
-      var pGio = b.h - 56, pBo = b.h - 22, sGio = 1.08, sBo = (pBo - chamY) / dai;
-      function ve(u, mo) { g.save(); g.globalAlpha = mo; g.translate(x - 95 * k, pGio + (pBo - pGio) * u); g.rotate(.27 - .35 * u); g.scale(1, sGio + (sBo - sGio) * u); g.drawImage(tay, -tx * k, -ty * k, 1192 * k, 2788 * k); g.restore(); }
+      var k = Math.min(b.w, 520) / 1152 * .66, tx = 560, ty = 2240, dinh = b.h * .6 - 112;   // dinh: mặt trên khúc củi
+      var pBo = b.h - 8, mx = 328 * k, my = 1732 * k, R = .33, C = Math.cos(R), S = Math.sin(R);
+      var sBo = (pBo - (dinh + 38) + mx * S) / (my * C), xBo = x + 20 - (mx * C + my * sBo * S), xGio = x + b.w * .17, yGio = b.h - 46;
+      function ve(u, mo) { g.save(); g.globalAlpha = mo; g.translate(xGio + (xBo - xGio) * u, yGio + (pBo - yGio) * u); g.rotate(.06 + (R - .06) * u); g.scale(1, 1 + (sBo - 1) * u); g.drawImage(tay, -tx * k, -ty * k, 1440 * k, 2838 * k); g.restore(); }
       if (dap > .35) { ve(riu * .3, .18); ve(riu * .65, .28); }   // vệt nhoè theo đường vung
-      ve(riu, 1);
+      g.save();
+      if (riu > .9) { g.beginPath(); g.rect(0, 0, b.w, b.h); g.rect(x - 6, dinh + 9, 90, 70); g.clip('evenodd'); }   // mũi lưỡi lút vào củi
+      ve(riu, 1); g.restore();
+      if (riu > .9) { g.strokeStyle = '#3f2614'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - 4, dinh + 9); g.lineTo(x + 40, dinh + 9); g.stroke(); }
     }
     function khucGo(x, y, w, h, nut) {
       var c = g.createLinearGradient(x - w / 2, 0, x + w / 2, 0); c.addColorStop(0, '#4c3322'); c.addColorStop(.6, '#8a6040'); c.addColorStop(1, '#b28558'); g.fillStyle = c;
