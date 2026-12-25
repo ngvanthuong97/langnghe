@@ -1,4 +1,4 @@
-/* Lắng Nghe · âm thanh. Nhạc và tiếng động tạo bằng Web Audio, riêng bài nào có `tep` là file CC0 của dự án, nên không vướng bản quyền. */
+/* Lắng Nghe · âm thanh. Nhạc và tiếng động tạo bằng Web Audio, riêng bài nào có `tep` là file thu sẵn, nguồn ghi trong README. */
 var Am = (function () {
   var ac = null, chinh, vang, nhacBus, bat = true, nho = false, dang = null;
   function mo() {
@@ -40,8 +40,8 @@ var Am = (function () {
   var N = { C3: 130.8, E3: 164.8, F3: 174.6, G3: 196, A3: 220, C4: 261.6, D4: 293.7, E4: 329.6, G4: 392, A4: 440, C5: 523.3, D5: 587.3, E5: 659.3, G5: 784 };
   // can: chỉnh để bốn bài cùng to khoảng -20 LUFS (đo 3 phút mỗi bài)
   var BAI = {
-    // tep: phát file thu sẵn thay vì tạo bằng code. Suối hạt do Bo sáng tác, giấy phép CC0 (-16 LUFS nên hạ can cho bằng các bài khác)
-    rung: { can: .7, ten: 'Suối hạt', mota: 'Sáo, ghi-ta, tiếng suối và chim', tep: 'assets/nhac/suoi-hat.mp3' },
+    // tep: phát file thu sẵn thay vì tạo bằng code. Suối hạt là bản ghi-ta tạo trên Google Flow Music, không phải CC0, xem README (-16 LUFS nên hạ can cho bằng các bài khác)
+    rung: { can: .7, ten: 'Suối hạt', mota: 'Ghi-ta nhẹ nhàng', tep: 'assets/nhac/suoi-hat-ghita.mp3' },
     mua: { can: .86, ten: 'Mưa trên mái lá', mota: 'Mưa đều, đàn thưa', nen: [['highpass', 2600, .02], ['bandpass', 900, .055]], ho: ['A3', 'F3', 'C3', 'G3'], cau: [['E4', 'D4', 'C4'], ['C4', 'E4', 'G4'], ['A4', 'G4', 'E4']], nhip: 1.7, phu: null },
     dem: { ten: 'Đêm đom đóm', mota: 'Dế kêu và hộp nhạc nhỏ', nen: [['lowpass', 260, .06]], ho: ['C3', 'F3', 'A3', 'G3'], cau: [['E5', 'D5', 'C5'], ['C5', 'E5', 'G5'], ['G4', 'C5', 'D5']], nhip: 1.35, phu: de, dayPhu: 1.1 },
     suoi: { can: 1.11, ten: 'Suối Gương', mota: 'Nước chảy chậm qua đá', nen: [['bandpass', 520, .07], ['bandpass', 1500, .022]], ho: ['F3', 'C3', 'G3', 'A3'], cau: [['G4', 'E4', 'C4'], ['C4', 'D4', 'E4']], nhip: 2.1, phu: null, gon: 1 }
@@ -67,7 +67,7 @@ var Am = (function () {
       .catch(function () { if (dang === d) { dang = null; veNen(); } });
   }
   // Nhạc nền ở màn cây. Điện thoại chỉ cho phát tiếng sau cú chạm đầu tiên
-  var NEN = 'assets/nhac/suoi-hat.mp3', nenG = null, nenMuon = true, nenKhoi = false;
+  var NEN = 'assets/nhac/suoi-hat-ghita.mp3', nenG = null, nenMuon = true, nenKhoi = false;
   function mucNen() { return nenMuon && !dang ? .4 : 0; }
   function veNen() { if (!nenG) return; var t = ac.currentTime; nenG.gain.cancelScheduledValues(t); nenG.gain.setValueAtTime(nenG.gain.value, t); nenG.gain.linearRampToValueAtTime(mucNen(), t + 1.2); }
   function batNen() {

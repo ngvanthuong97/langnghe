@@ -11,10 +11,13 @@ Trang tĩnh chạy trên GitHub Pages, dữ liệu chung nằm trong Google Shee
 | `js/engine.js` | Luật của cây. Sửa xong chạy `node tools/gop-gs.js` |
 | `js/tree.js` | Vẽ cây, ngày đêm, trang trí, thu hoạch |
 | `js/activities.js` | 10 cách giải toả |
-| `js/audio.js` | Nhạc và âm thanh tạo bằng code; bài Suối hạt là file `assets/nhac/suoi-hat.mp3` (Bo sáng tác, CC0) |
+| `js/audio.js` | Nhạc và âm thanh tạo bằng code; bài Suối hạt là file `assets/nhac/suoi-hat-ghita.mp3` (xem mục Nguồn nhạc) |
 | `js/app.js`, `js/api.js` | Luồng hỏi đáp; gửi và nhận dữ liệu |
 | `apps-script/` | `Code.gs` để dán vào Google, `HUONG-DAN.md`; `khung.gs` là phần gốc trước khi chép luật vào |
 | `tools/` | `gop-gs.js` tạo lại Code.gs, `thu-gs.js` chạy thử Code.gs, `mo-phong.js` mô phỏng cây lớn, `thu-web.js` thử toàn bộ web, `ve-hinh/` dựng thân cây và đồ trang trí |
+
+## Nguồn nhạc
+`assets/nhac/suoi-hat-ghita.mp3`: bản ghi-ta tạo bằng Google Flow Music (https://www.flowmusic.app/) ngày 25/12/2026 bằng tài khoản gói Plus của chủ dự án, sau đó cắt, nối vòng 120 giây và chỉnh âm lượng bằng ffmpeg. Không phải CC0, người khác không được mặc nhiên dùng lại. Gói Plus ghi quyền lợi "Commercial use rights"; chưa thấy trang nào giải thích phạm vi của quyền này.
 
 ## Xem trước cây
 Thêm `?xem=1` vào địa chỉ để có bảng thử: lượt nhẹ hơn, lượt còn nặng, thu hoạch, các mốc, ngày đêm. Bảng này chỉ đổi cây trên máy đang mở, không đụng cây chung.
